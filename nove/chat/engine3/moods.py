@@ -15,19 +15,19 @@ EDGE = {"BOT": ("en-US-AvaMultilingualNeural", 184, 4.9), "GUY": ("en-US-AndrewN
 # eff = vocal effort (-1 soft .. 1 shouting: spectral tilt), air = share of whisper, gap = longest silence inside, word = silence put between words, size = mouth (above 1 = smile, smaller), keep = how much of the natural falling melody stays
 def M(sps, hz, st, wide, db, eff=(0,), gap=.10, word=0, size=1.0, air=(0,), vol=(0,), keep=1.0, drive=0): return dict(sps=sps, hz=hz, st=st, wide=wide, db=db, eff=eff, gap=gap, word=word, size=size, air=air, vol=vol, keep=keep, drive=drive)
 MOOD = {
- "hello":  M((4.7, 5.5, 4.8), 218, (.5, 1.5, .5), 13, -14.2, (.25,), .10, size=1.05, keep=.6),
- "calm":   M((4.4, 4.9, 4.3), 204, (0, 0, -.5), 10, -15.2, (0,), .13, size=1.02),
- "list":   M((5.9, 6.1, 6.3), 216, (.5, 0, -1), 7, -14.6, (.3,), .04),
- "doubt":  M((3.9, 3.4, 3.0), 164, (-1, -1.5, 2.5), 7, -17.2, (-.5,), .16, .085, .98, keep=.4),
- "worry":  M((5.3, 6.0, 6.7), 240, (-.7, .3, 1.6), 10, -13.8, (.3, .5), .05, keep=.4),
- "panic":  M((6.3, 7.5, 8.9), 285, (-2.5, 0, 3.5), 11, -12.7, (.6, 1), .025, size=1.03, vol=(-1.5, 0, 1.5), keep=.2, drive=1.2),
- "scream": M((6.2, 5.4, 4.2), 365, (-.5, .5, 1.5), 10, -11.6, (1,), .03, size=1.04, keep=.3, drive=2.4),
- "freeze": M((3.3, 2.9, 2.6), 142, (.5, 0, -1.5), 4.5, -19.6, (-1,), .22, .05, .97, (.45,)),
- "flip":   M((1.8, 3.6, 6.0, 7.0), 226, (-6, -1.5, 2.5, 4), 11, -13.4, (-1, -.2, .5, .7), .34, size=1.02, air=(.3, 0, 0, 0), vol=(-7, -2.5, 0, 1), keep=.2),
- "chill":  M((4.6, 4.0, 3.4), 194, (1, .5, -1.5), 13, -15.4, (-.2,), .2),
- "party0": M((3.4, 2.4), 264, (-3, 1.5, 0), 10, -11.8, (.9,), .06, size=.96, keep=.2, drive=2),
- "party":  M((6.1, 6.7, 5.4), 290, (0, .5, 1.5), 13, -11.5, (.9,), .05, size=.96, keep=.4, drive=2),
- "report": M((5.5, 5.5, 5.5), 184, (0,), 3.5, -15.6, (-.1,), .12, keep=.5),
+ "hello":  M((4.7, 5.4, 4.8), 218, (0, .5, 0), 12, -14.4, (.2,), .12, size=1.04, keep=.9),
+ "calm":   M((4.4, 4.9, 4.4), 204, (0,), 10, -15.2, (0,), .13, size=1.02),
+ "list":   M((5.8, 5.9, 6.0), 212, (.3, 0, -.6), 8, -14.8, (.2,), .05),
+ "doubt":  M((3.9, 3.5, 3.1), 166, (-.8, -1, 1.8), 8, -16.4, (-.35,), .16, .075, .985, keep=.6),
+ "worry":  M((5.3, 5.9, 6.5), 240, (-.5, .2, 1), 11, -14.0, (.35, .5), .06, keep=.7),
+ "panic":  M((6.0, 7.2, 8.6), 288, (-2.2, 0, 2.8), 11, -13.0, (.6, .9), .03, size=1.02, vol=(-1, 0, 1), keep=.6, drive=1.1),
+ "scream": M((6.0, 5.4, 4.4), 360, (-.5, .5, 1), 10, -12.2, (1,), .04, size=1.03, keep=.6, drive=2),
+ "freeze": M((3.4, 3.0, 2.7), 144, (.5, 0, -1), 5, -18.6, (-.9,), .22, .045, .98, (.35,)),
+ "flip":   M((1.8, 3.7, 6.0, 6.8), 222, (-5, -1.2, 2, 3), 11, -13.8, (-.9, -.2, .4, .6), .34, size=1.02, air=(.25, 0, 0, 0), vol=(-5.5, -2, 0, .8), keep=.6),
+ "chill":  M((4.6, 4.0, 3.5), 190, (.8, .4, -1.2), 12, -15.4, (-.2,), .2),
+ "party0": M((3.4, 2.4), 264, (-3, 1.5, 0), 10, -12.2, (.9,), .06, size=.97, keep=.3, drive=1.8),
+ "party":  M((6.0, 6.5, 5.4), 288, (0, .4, 1), 12, -12.2, (.8,), .06, size=.97, keep=.7, drive=1.7),
+ "report": M((5.4, 5.4, 5.4), 184, (0,), 4, -15.6, (-.1,), .12, keep=.6),
  # the human: dry, a little tired. "detail" = the good detail that turns the story, said as if it were nothing (used by itself for the last message)
  "bored":    M((4.3, 4.0, 3.6), 122, (.6, 0, -1.2), 6, -14.8, (-.15,), .15),
  "proud":    M((4.6, 4.2, 3.6), 138, (0, .5, 1), 10, -14.2, (.15,), .16, size=1.02, keep=.6),
@@ -37,7 +37,7 @@ MOOD = {
  "detail":   M((3.4, 3.1, 2.8), 142, (0, 0, -.8), 7, -14.8, (0,), .24, .07)}
 OLD = {"alarm": "panic", "guy": "bored", "guy_smug": "proud", "gary": "bored", "linda": "report", "hype": "hello", "help": "calm", "sus": "doubt", "wait": "freeze", "clue": "worry"}      # moods of the older reels
 FLAT = {"hello": "calm", "list": "calm", "doubt": "worry", "panic": "alarm", "freeze": "worry", "flip": "calm", "chill": "calm"}      # the old low and calm voice, for comparison
-ROW = {"list": ((1, 1.17, .97, 1.15), (0, 1.5, -1, .8)), "panic": ((.93, 1.07, .95, 1.1), (0, 1.2, 1.6, 2.4)), "worry": ((1, 1.14, 1, 1.14), (0, 1, .5, 1.5)), "hello": ((1, .86, 1.04, .9), (0, -1.5, 1, -1)), "calm": ((1, 1.14, .97), (0, 1, -1)), "doubt": ((1, .86, .98), (0, -1.2, .5)),
+ROW = {"list": ((1, 1.12, .96, 1.1), (0, 1.5, -1, .8)), "panic": ((.93, 1.07, .95, 1.1), (0, 1.2, 1.6, 2.4)), "worry": ((1, 1.14, 1, 1.14), (0, 1, .5, 1.5)), "hello": ((1, .86, 1.04, .9), (0, -1.5, 1, -1)), "calm": ((1, 1.14, .97), (0, 1, -1)), "doubt": ((1, .86, .98), (0, -1.2, .5)),
        "freeze": ((1, .86, 1), (0, -1, -.5)), "report": ((1, 1.14, .98, 1.15), (0, -.6, .6, 0)), "party": ((1, 1.1, .95), (0, 1.2, .5)), "chill": ((1, 1.15, .95), (0, 1.2, -.8)), "scream": ((1, .9), (0, 1.5))}      # several lines of the same mood in a row: tempo x, semitones +
 SMALL = set("a an the of to in on at is it's its i my your his her he she and or do does you we they this that there was be are am i'm not".split())
 ACRONYM = set("AI TV USB DNA ID GPS CEO HR UFO VIP DJ PIN ATM SUV PDF OK FAQ USA UK EU DIY CCTV".split())
@@ -50,6 +50,9 @@ def mean(c): u = np.linspace(0, 1, 41); return 1/float(np.mean(1/curve(c, u)))
 def tokens(s): return [w for w in s.split() if tts.norm(w)]
 
 # ---------- text ----------
+def excited(text, mood):
+    """the exclamation mark makes the voice itself act; the picture still shows the written text"""
+    return re.sub(r"\.(?=\s|$)", "!", text) if mood in ("hello", "worry", "panic", "scream", "party", "party0") and "..." not in text else text
 def prepare(text):
     """-> (text for the voice, [loud word?], [how many times longer]) per spoken word; CAPITALS become an accent, OOOH a long vowel"""
     W = text.split(); core = [re.sub(r"[^A-Za-z']", "", w) for w in W]; big = [len(c) > 1 and c.isupper() and c not in ACRONYM for c in core]; every = sum(big) >= .7*max(1, sum(len(c) > 1 for c in core)); out, loud, long = [], [], []; start = True
@@ -136,8 +139,8 @@ def ff(y, af): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-f
 def shape(x, W, text, mood, who="BOT", src="edge", tempo=1.0, st=0.0, part=(0, 1), hz=1.0):
     """raw line -> acted line. W = [(start, end)] of every spoken word in x, tempo and st = planned contrast, part = which piece of the mood's curve this line takes (a flip can run over two lines)"""
     m = MOOD[mood]; said, loud, long = prepare(text); tk = tokens(said); n = len(tk); syl = np.array([max(1, tts.syllables(w)) for w in tk], float); S = syl.sum()
-    # 1. cut to the voice, shorten silences
-    e = np.sqrt(np.convolve(x**2, np.ones(480)/480, "same")); q = np.where(e > e.max()*.018)[0]; a, b = max(0, q[0]-int(.03*SR)), min(len(x), q[-1]+int(.045*SR))          # a soft h at the start and a soft s at the end stay; y, new = tts.tighten(x[a:b], m["gap"]); B = [(new(max(0, p-a/SR)), new(max(0, r-a/SR))) for p, r in W]
+    # 1. cut to the voice (a soft h at the start and a soft s at the end stay), shorten silences
+    e = np.sqrt(np.convolve(x**2, np.ones(480)/480, "same")); q = np.where(e > e.max()*.018)[0]; a, b = max(0, q[0]-int(.03*SR)), min(len(x), q[-1]+int(.045*SR)); y, new = tts.tighten(x[a:b], m["gap"]); B = [(new(max(0, p-a/SR)), new(max(0, r-a/SR))) for p, r in W]
     # 2. mouth size: played faster = smaller mouth, the pitch comes back below
     if abs(m["size"]-1) > .003: y = ff(y, f"asetrate={int(SR*m['size'])},aresample={SR}"); B = [(p/m["size"], r/m["size"]) for p, r in B]
     T = len(y)/SR; kt = [0.0]; ks = [0.0]
@@ -148,7 +151,7 @@ def shape(x, W, text, mood, who="BOT", src="edge", tempo=1.0, st=0.0, part=(0, 1
     # 3. tempo: the curve of the mood, longer accented words, exact total length
     v = np.linspace(part[0], part[1], 41); goal = S/(tempo/np.mean(1/curve(m["sps"], v))); gaps = [m["word"] if m["word"] and i < n-1 and tts.norm(tk[i]) not in SMALL and not re.search(r"[.,!?…:]\W*$", tk[i]) else 0 for i in range(n)]
     grow = [(1.22 if l else 1)*g for l, g in zip(loud, long)]; goal += sum((g-1)*s*np.mean(1/curve(m["sps"], v))*.8 for g, s in zip(grow, syl) if g > 1.01); spoken = max(.45*goal, goal-sum(gaps))
-    w_ = np.arange(0, T+.005, .005); d_ = np.maximum(np.gradient(u(w_), .005)*T, .35); h_ = np.hanning(81); d_ = np.convolve(np.pad(d_, 40, "edge"), h_/h_.sum(), "valid"); even = np.clip(d_/d_.mean(), .6, 1.6)**(.65 if who == "BOT" else .3)
+    w_ = np.arange(0, T+.005, .005); d_ = np.maximum(np.gradient(u(w_), .005)*T, .35); h_ = np.hanning(81); d_ = np.convolve(np.pad(d_, 40, "edge"), h_/h_.sum(), "valid"); even = np.clip(d_/d_.mean(), .6, 1.6)**.2
     def factor(t):
         f = np.interp(t, w_, even)/curve(m["sps"], U(t))
         for (p, r), g in zip(B, grow): f = f*(1+(g-1)*((t >= p) & (t <= r)))
@@ -162,7 +165,7 @@ def shape(x, W, text, mood, who="BOT", src="edge", tempo=1.0, st=0.0, part=(0, 1
             if g_ > 1.2: z = np.clip((t-p)/max(.05, r-p), 0, 1); r_ += i*(3.5*np.sin(np.pi*z**.7)+.45*np.sin(2*np.pi*5.6*t*far))      # a cheer goes up and down and trembles a little
         return r_
     top = 380 if who not in ("BOT", "LINDA") else 640; low = 60 if who not in ("BOT", "LINDA") else 95; wide = [None]
-    def melody(d): have = np.percentile(d, 90)-np.percentile(d, 10); return d*float(np.clip(m["wide"]/max(have, 1.0), .3, 1.9))
+    def melody(d): have = np.percentile(d, 90)-np.percentile(d, 10); return d*float(np.clip(m["wide"]/max(have, 1.0), .55, 1.45))
     y, mp = bend(y, u, fac, lambda uu: hz*m["hz"]*2**((curve(m["st"], part[0]+(part[1]-part[0])*uu)+st)/12), melody, m["keep"], low, top, accent); B = [(mp(p), mp(r)) for p, r in B]
     # 5. small silences between words
     if any(gaps):
@@ -205,7 +208,7 @@ def plan(lines):
     return [tuple(q) for q in out]
 def job(who, mood, tempo, st, part, text, fix=1.0):
     """which edge-tts request comes closest to the wanted line, so that Praat has little left to bend"""
-    voice, own, speed = EDGE.get(who, EDGE["GUY"]); m = MOOD[mood]; v = np.linspace(*part, 41); want = tempo/float(np.mean(1/curve(m["sps"], v))); rate = int(round(np.clip((want*(1+m["word"]*want*.4)/speed*fix-1)*100, -45, 90)/5)*5); hz = m["hz"]*2**((float(np.mean(curve(m["st"], v)))+st)/12)/m["size"]; hz = min(hz, own*1.62); return voice, rate, int(round(np.clip(hz-own, -.28*own, .62*own)/4)*4), prepare(text)[0]
+    voice, own, speed = EDGE.get(who, EDGE["GUY"]); m = MOOD[mood]; v = np.linspace(*part, 41); want = tempo/float(np.mean(1/curve(m["sps"], v))); rate = int(round(np.clip((want*(1+m["word"]*want*.4)/speed*fix-1)*100, -45, 90)/5)*5); hz = m["hz"]*2**((float(np.mean(curve(m["st"], v)))+st)/12)/m["size"]; hz = min(hz, own*1.62); return voice, rate, int(round(np.clip(hz-own, -.28*own, .62*own)/4)*4), excited(prepare(text)[0], mood if who == "BOT" else "")
 def act(lines, P):
     """lines + their plan -> spoken by edge-tts; lines that came out at the wrong speed are asked for once more, all together"""
     J = [job(l[0], *p, l[2]) for l, p in zip(lines, P)]; fetch(J); V = [shape(*base(j), l[2], p[0], l[0], "edge", *p[1:]) for j, l, p in zip(J, lines, P)]

@@ -121,17 +121,16 @@ def zrychli(V, f):
 def postav(d, V, g=1.0):
     """hlasy -> (casova os, HTML sprav, hlas, efekty, hudobne znacky, plan pre kontrolu); g = nasobok pauz"""
     it = iter(V)
-    t = 0.0
+    t = zvysok = 0.0                                       # zvysok = ticho, ktore uz stoji za poslednym riadkom
     hlas, fx, mus, ex, body, plan = [], [], [("bed", 0.0)], [], [], []
-    turns, oslava = d["turns"], None
+    turns, oslava, po = d["turns"], None, False            # po = sprava az po obrate
     for k, tn in enumerate(turns):
         u = next(it)
         final = bool(tn.get("final"))
         if final and ex:                                   # pred dobrou spravou stichne aj hudba
             mus.append(("stop", t + .05))
-            t += .34
-        if tn.get("pause") and ex:                         # obrazovka ostane na otazke, na ktoru nikto neodpovedal
-            p = max(.2, float(tn["pause"]) - .35)
+        if (final or tn.get("pause")) and ex:              # "pause" = cele ticho pred spravou v sekundach; obrazovka ostane na otazke, na ktoru nikto neodpovedal
+            p = max(0, float(tn.get("pause") or .5) - zvysok)
             zvuk = tn.get("snd0")
             p = p if zvuk else min(p, 1.2)
             if not final:
@@ -144,19 +143,24 @@ def postav(d, V, g=1.0):
         st = t
         if ex:
             ex[-1]["t1"] = round(st, 3)
+        if po and oslava is not None:                      # oslava zmlkne, ked pride este jedna sprava: posledny vtip padne do ticha
+            mus.append(("koniec", st))
+            oslava = None
         zac = t + .04
         hlas.append((zac, u))
         koniec = zac + u["dur"]
         nal0 = tn["ai"][0][0]
         slov = len(u["words"])
-        if final:                                          # chat zacne pisat, zarazi sa a zacne znova
-            tb = koniec + .3
-            bodky = [[tb + .1, tb + .4], [tb + .62, tb + .88]]
-            t = tb + .9
+        beat = float(tn.get("beat") or 0)                  # "beat" = ticho pred odpovedou v sekundach, ked ho autor chce presne
+        if final:
+            t = koniec + max(.3, beat or 1.2)
+            tb = koniec + min(.3, (t - koniec) / 4)
         else:
+            t = koniec + max(.3, beat or ((.46 if slov < 5 else .38) + {"doubt": .16, "freeze": .3}.get(nal0, 0) + (.3 if tn.get("snd") else 0)) * g)
             tb = koniec + .06
-            cakaj = float(tn.get("beat") or (.46 if slov < 5 else .38) + {"doubt": .16, "freeze": .3}.get(nal0, 0) + (.3 if tn.get("snd") else 0)) * g
-            t = koniec + max(.3, cakaj)
+        if t - tb > .85:                                   # chat zacne pisat, zarazi sa a zacne znova
+            bodky = [[tb + .1, tb + .1 + (t - tb - .32) / 2], [t - .02 - (t - tb - .32) / 2, t - .02]]
+        else:
             bodky = [[tb + .06, t - .02]]
         if tn.get("snd"):
             fx.append((koniec - .12, tn["snd"], 1.6))
@@ -176,7 +180,7 @@ def postav(d, V, g=1.0):
             if mood == "freeze":
                 mus.append(("dip", t - .12, t + v["dur"] + .2))
             # hudba zacne oslavou, alebo hned za obratom, ked nikto neoslavuje
-            if oslava is None and (mood == "party" or final and mood != "flip" and any(x[0] == "flip" for x in tn["ai"][:j]) and not any(x[0] == "party" for x in tn["ai"][j:])):
+            if oslava is None and not po and (mood == "party" or final and mood != "flip" and any(x[0] == "flip" for x in tn["ai"][:j]) and not any(x[0] == "party" for x in tn["ai"][j:])):
                 oslava = t
                 mus.append(("party", t - .03))
             if oslava is not None and party is None:
@@ -190,7 +194,9 @@ def postav(d, V, g=1.0):
             plan.append({"od": round(t, 3), "do": round(t + v["dur"], 3), "kto": "BOT", "nalada": mood, "text": text, "ex": k, "c": [i0, len(cs)], "slova": [round(t + z, 3) for z in v["words"]]})
             hs.append(f'<div class="l{" n" if m else ""}{" k" if mood in KRIK else ""}">' + (f'<b class="c">{m[1].replace("-", "•")}</b>' if m else "")
                       + " ".join(f'<span class="c">{bohato(z[0])}</span>' for z in w) + "</div>")
-            t += v["dur"] + pauza(mood, dalsia) * g
+            zvysok = pauza(mood, dalsia) * g
+            t += v["dur"] + zvysok
+        po = po or final
         if k == len(turns) - 1:
             t += .4
         ex.append({"t0": round(st, 3), "tb": round(tb, 3), "t1": round(t, 3), "c": cs, "d": [[round(a, 3), round(b, 3)] for a, b in bodky if b - a > .12],
@@ -318,7 +324,8 @@ def zmiesaj(tl, hlas, fx, mus, podklad, hudba, out, stem):
         if z[0] != "party":
             continue
         at = z[1]
-        x = nacitaj(TU / "hudba" / f"{hudba}.ogg", 0, tl["dur"] - at + .02, "equalizer=f=1700:t=q:w=.55:g=-7")
+        kon = next((q[1] for q in mus if q[0] == "koniec" and q[1] > at), None)
+        x = nacitaj(TU / "hudba" / f"{hudba}.ogg", 0, (kon or tl["dur"]) - at + .02, "equalizer=f=1700:t=q:w=.55:g=-7")
         e = np.convolve(np.abs(vo[int(at * SR):int(at * SR) + x.shape[1]]), np.ones(4800) / 4800, "same")
         e = np.pad(e, (0, max(0, x.shape[1] - len(e))))[:x.shape[1]]
         sp = np.where(e > .01)[0]
@@ -326,7 +333,7 @@ def zmiesaj(tl, hlas, fx, mus, podklad, hudba, out, stem):
         g = np.full(len(e), 1.15)
         g[a:b] = .42
         x = x * np.convolve(np.pad(g, 2400, "edge"), np.ones(4801) / 4801, "valid")[:x.shape[1]]
-        k = min(int(.45 * SR), x.shape[1])
+        k = min(int((.07 if kon else .45) * SR), x.shape[1])                # pred poslednou spravou sa hudba utne
         x[:, :240] *= np.linspace(0, 1, 240)
         x[:, -k:] *= np.linspace(1, 0, k) ** .7
         pridaj(x, at)
