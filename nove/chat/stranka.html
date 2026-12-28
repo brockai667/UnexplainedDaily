@@ -60,7 +60,7 @@ window.ready=(async()=>{await document.fonts.load('400 60px Rob');await document
   const top=Math.max(HORE,Math.min(STRED+40-h/2,560));X.sm.style.top=top+'px';const at=top+X.sm.offsetHeight+64;X.ai.style.top=at+'px';X.dt.style.top=(at-2)+'px';
   const s=X.sm.getBoundingClientRect();X.dx=505-(s.left+s.width/2);X.dy=STRED-(s.top+s.height/2);
   X.no=new Set(X.cs.map((c,j)=>c.tagName=='B'?j:-1));
-  rep.box.push(X.cs.map(c=>{const q=[...c.getClientRects()];return [Math.min(...q.map(a=>a.left)),Math.min(...q.map(a=>a.top)),Math.max(...q.map(a=>a.right)),Math.max(...q.map(a=>a.bottom))].map(Math.round)}));
+  rep.box.push(X.cs.map(c=>[...c.getClientRects()].filter(a=>a.width>2).map(a=>[a.left,a.top,a.right,a.bottom].map(Math.round))));
   X.el.style.display='none'});
  const cb=document.querySelector('#cover .bub');$('cover').style.display='block';const riad=()=>{const R=document.createRange();R.selectNodeContents(cb);return new Set([...R.getClientRects()].filter(a=>a.width>40).map(a=>Math.round(a.bottom/40))).size};rep.cover=fit(cb,150,84,()=>cb.offsetHeight<=1000&&cb.scrollWidth<=961&&riad()<=4);uz(cb);document.querySelector('#cover .dots').style.top=(900+cb.offsetHeight/2+56)+'px';$('cover').style.display='none';
  return rep})();

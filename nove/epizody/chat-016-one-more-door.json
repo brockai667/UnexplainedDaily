@@ -1,0 +1,112 @@
+{
+ "id": "one-more-door",
+ "style": "story",
+ "title": "door problem",
+ "turns": [
+  {
+   "who": "GUY",
+   "mood": "bored",
+   "user": "my apartment has one more door than yesterday",
+   "ai": [
+    [
+     "hello",
+     "Ooh, strange! Doors do not grow at night. 🚪"
+    ],
+    [
+     "list",
+     "1. Do not open it."
+    ],
+    [
+     "list",
+     "2. Call your landlord."
+    ]
+   ]
+  },
+  {
+   "who": "GUY",
+   "mood": "bored",
+   "user": "i opened it. stairs go down. it smells like barbecue",
+   "ai": [
+    [
+     "doubt",
+     "Stairs down to WHERE?"
+    ],
+    [
+     "calm",
+     "Please close it. And do not follow the smell."
+    ]
+   ]
+  },
+  {
+   "who": "GUY",
+   "mood": "bored",
+   "user": "it is very warm. people are screaming, like at a pool",
+   "ai": [
+    [
+     "worry",
+     "That is NOT a pool!"
+    ],
+    [
+     "list",
+     "1. Go back up."
+    ],
+    [
+     "list",
+     "2. Do not tell them your name."
+    ]
+   ]
+  },
+  {
+   "who": "GUY",
+   "mood": "bored",
+   "user": "a man with horns knows my name. my room is ready",
+   "ai": [
+    [
+     "scream",
+     "THAT IS HELL! RUN! 🚨"
+    ],
+    [
+     "panic",
+     "1. Do not sign anything!"
+    ],
+    [
+     "panic",
+     "2. Do not eat the barbecue!"
+    ]
+   ]
+  },
+  {
+   "who": "GUY",
+   "final": true,
+   "pause": 0.5,
+   "user": "he says parking is free",
+   "ai": [
+    [
+     "flip",
+     "Oh. FREE parking? In the CITY?"
+    ],
+    [
+     "party",
+     "THAT IS NOT HELL! FINDING PARKING IS HELL!"
+    ],
+    [
+     "panic",
+     "QUICK! SIGN EVERYTHING! GET THE CAR!"
+    ]
+   ]
+  },
+  {
+   "who": "GUY",
+   "mood": "bored",
+   "pause": 0.4,
+   "user": "he only wants my soul",
+   "ai": [
+    [
+     "party",
+     "STILL CHEAPER THAN THE AIRPORT!"
+    ]
+   ]
+  }
+ ],
+ "caption": "the neighbors are a bit loud"
+}

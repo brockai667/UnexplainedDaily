@@ -121,6 +121,7 @@ def vyrob(slug, out, len_zvuk=False, zabery=False):
         for i, x in enumerate(tl["ex"]):
             for meno, t in (("a", (x["t0"] + x["tb"]) / 2), ("b", x["t1"] - .08)):
                 shutil.copyfile(praca / "s" / f"{idx[min(len(idx) - 1, int(t * kresli.FPS))]:06d}.jpg", kam / f"{i:02d}{meno}-{t:05.1f}s.jpg")
+        shutil.copyfile(praca / "plan.json", kam / "plan.json")
     (out / f"{slug}.txt").write_text(popis(d), encoding="utf-8", newline="\n")
     krok(f"video {mp4.stat().st_size / 1e6:.1f} MB")
     zle = kontrola.skontroluj(slug, out, praca)

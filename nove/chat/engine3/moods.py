@@ -5,6 +5,7 @@ Free, no key, no GPU, no speech recognition: edge-tts (voice + word times) -> Pr
     moods.table(V) / moods.check(V)                                  -> measured table / list of problems
 The better human voice (Gemini Algenib) and the roaring ending (Puck) are used when voice_batch.py has put them into the store before; otherwise edge-tts speaks them too."""
 import asyncio, hashlib, json, os, re, subprocess, wave
+from pathlib import Path
 import numpy as np
 from . import tts
 SR = tts.SR; D = tts.CACHE/"tts"
@@ -136,7 +137,7 @@ def shape(x, W, text, mood, who="BOT", src="edge", tempo=1.0, st=0.0, part=(0, 1
     """raw line -> acted line. W = [(start, end)] of every spoken word in x, tempo and st = planned contrast, part = which piece of the mood's curve this line takes (a flip can run over two lines)"""
     m = MOOD[mood]; said, loud, long = prepare(text); tk = tokens(said); n = len(tk); syl = np.array([max(1, tts.syllables(w)) for w in tk], float); S = syl.sum()
     # 1. cut to the voice, shorten silences
-    e = np.sqrt(np.convolve(x**2, np.ones(480)/480, "same")); q = np.where(e > e.max()*.018)[0]; a, b = max(0, q[0]-int(.012*SR)), min(len(x), q[-1]+int(.045*SR)); y, new = tts.tighten(x[a:b], m["gap"]); B = [(new(max(0, p-a/SR)), new(max(0, r-a/SR))) for p, r in W]
+    e = np.sqrt(np.convolve(x**2, np.ones(480)/480, "same")); q = np.where(e > e.max()*.018)[0]; a, b = max(0, q[0]-int(.03*SR)), min(len(x), q[-1]+int(.045*SR))          # a soft h at the start and a soft s at the end stay; y, new = tts.tighten(x[a:b], m["gap"]); B = [(new(max(0, p-a/SR)), new(max(0, r-a/SR))) for p, r in W]
     # 2. mouth size: played faster = smaller mouth, the pitch comes back below
     if abs(m["size"]-1) > .003: y = ff(y, f"asetrate={int(SR*m['size'])},aresample={SR}"); B = [(p/m["size"], r/m["size"]) for p, r in B]
     T = len(y)/SR; kt = [0.0]; ks = [0.0]
@@ -229,7 +230,7 @@ def perform(lines, voice="tempo", human="store"):
 # ---------- the store of Gemini lines (one file per line, filled by voice_batch.py) ----------
 GEMINI_HZ = {"GUY": 1.2, "GARY": 1.2, "BOT": 1.0, "LINDA": 1.06}      # the Gemini man carries a higher pitch than the edge one (reference: 148 Hz)
 def style(who, mood): return "party" if who == "BOT" else who.lower() if who in ("GARY", "LINDA") else known(mood, who)
-def slot(who, mood, text): return D/f"line_{sha(tts.VOICES.get(who, 'algenib'), tts.STYLE[style(who, mood)], text)}.wav"
+def slot(who, mood, text): return D/f"line_{sha(tts.VOICES.get(who, 'algenib'), style(who, mood), text)}.wav"
 def wanted(l): return l[0] != "BOT" or known(l[1]) in ("party", "party0")
 def stored(lines):
     """{index: (samples, words)}; a speaker counts only when ALL his lines are there, so that nobody changes his voice in the middle"""
@@ -238,16 +239,32 @@ def stored(lines):
         ix = [i for i, l in enumerate(lines) if l[0] == w and wanted(l)]
         if all(slot(*lines[i]).exists() for i in ix): out.update({i: (tts.load(slot(*lines[i])), [tuple(q) for q in json.loads(slot(*lines[i]).with_suffix(".json").read_text())]) for i in ix})
     return out
+def whose(y):
+    """pitch of a raw line weighted by loudness (creaky and whispered lines fool a plain median), 0 = too little voice to tell"""
+    import parselmouth; f = parselmouth.Sound(y, SR).to_pitch_ac(time_step=.01, pitch_floor=60, pitch_ceiling=640) if len(y) > SR*.15 else None
+    if f is None: return 0.0
+    q = f.selected_array["frequency"]; h = int(.02*SR); e = np.array([np.mean(y[max(0, int(t*SR)-h):int(t*SR)+h]**2) for t in f.xs()]); v = e*(q > 0); i = np.argsort(q)
+    return 0.0 if v.sum() < .12*e.sum() else float(np.interp(.5, np.cumsum(v[i])/v.sum(), q[i]))
+def put(p, y): 
+    with wave.open(str(p), "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR//2); w.writeframes((y[::2]*32767).clip(-32767, 32767).astype("<i2").tobytes())
+SHORT = {"'s": "is", "'re": "are", "'m": "am", "'ll": "will", "'ve": "have", "n't": "not"}
+def opened(W, lines):
+    """the actor says "he's" where the text says "he is" -> two words again, so that every written word has its time"""
+    pairs = {(tts.norm(a), tts.norm(b)) for l in lines for a, b in zip(l[2].split(), l[2].split()[1:])}; out = []
+    for a, b, w in W:
+        m = re.match(r"\W*(\w+?)(n't|'\w+)\W*$", w.strip().replace("\u2019", "'").lower()); p = m and (m[1], SHORT.get(m[2]))
+        out += [(a, (a+b)/2, p[0]), ((a+b)/2, b, p[1])] if p in pairs else [(a, b, w)]
+    return out
 def store(lines, wav, only=None):
     """cut one spoken take into lines and keep every line that is complete and spoken by the right voice -> list of the lines that are not good"""
-    W = tts.hear(wav); x = tts.load(wav); A, hit, _, _ = tts.align(lines, W, x); cuts, lost = tts.borders(lines, W, x); _, f = tts.right_voices(lines, wav); man = [v for v, l in zip(f, lines) if l[0] != "BOT" and v]; mid = float(np.median(man)) if man else 0; bad = []
+    W = opened(tts.hear(wav), lines); x = tts.load(wav); A, hit, _, _ = tts.align(lines, W, x); cuts, lost = tts.borders(lines, W, x); f = [whose(x[int(a*SR):int(b*SR)]) for a, b in zip(cuts, cuts[1:])]; man = [v for v, l in zip(f, lines) if l[0] in ("GUY", "GARY") and v]; mid = float(np.median(man)) if man else 0; bad = []
     for i, l in enumerate(lines):
         if only is not None and i not in only: continue
-        ks = [k for k, a in enumerate(A) if a[0] == i]; heard = sum(k in hit for k in ks)/max(1, len(ks)); swapped = l[0] in ("GUY", "GARY") and f[i] > 210 or l[0] == "BOT" and mid and f[i] and f[i] < 1.35*mid
+        ks = [k for k, a in enumerate(A) if a[0] == i]; heard = sum(k in hit for k in ks)/max(1, len(ks)); a, b = cuts[i], cuts[i+1]; y = x[int(a*SR):int(b*SR)]; p = slot(*l); q = p.with_suffix(".part.wav")
+        swapped = l[0] in ("GUY", "GARY") and l[1] != "whisper" and f[i] > max(210, 1.6*mid) or l[0] == "BOT" and mid and f[i] and f[i] < 1.35*mid
+        if heard < .6 and len(ks) > 2 and not swapped and i not in lost: put(q, y); near = {tts.norm(w[2]) for w in opened(tts.hear(q), [l])}; heard = max(heard, sum(A[k][-1] in near for k in ks)/len(ks)); q.unlink(missing_ok=True); Path(str(q)+".words.json").unlink(missing_ok=True)      # listen to that line alone
         if i in lost or heard < .5 and len(ks) > 2 and not re.search(r"(\w)\1\1", l[2]) or swapped: bad.append(l); continue
-        a, b = cuts[i], cuts[i+1]; p = slot(*l); y = (x[int(a*SR):int(b*SR)][::2]*32767).clip(-32767, 32767).astype("<i2")
-        with wave.open(str(p), "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR//2); w.writeframes(y.tobytes())
-        at = {n: (max(0, W[hit[k]][0]-a), W[hit[k]][1]-a) for n, k in enumerate(ks) if k in hit}; p.with_suffix(".json").write_text(json.dumps(fill(at, len(ks), b-a)))
+        put(p, y); at = {n: (max(0, W[hit[k]][0]-a), W[hit[k]][1]-a) for n, k in enumerate(ks) if k in hit}; p.with_suffix(".json").write_text(json.dumps(fill(at, len(ks), b-a)))
     return bad
 def ask(stories, tries=1, words=420):
     """several stories in as few free Gemini requests as possible: all missing human lines + the party lines, at most 2 speakers and about `words` words in one request -> lines that are still missing"""

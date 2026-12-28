@@ -121,6 +121,12 @@ def zvuk(mp4, plan, stem, zle, R):
         zle.append(f"{d / 100:.1f} s uplneho ticha od {od / 100:.1f} s")
 
 
+def jas(f, q):
+    """priemerny jas kusku textu; ked je zlomeny na dva riadky, rata sa kazdy riadok zvlast"""
+    c = [f[max(0, y0) // 2:y1 // 2 + 1, max(0, x0) // 2:x1 // 2 + 1] for x0, y0, x1, y1 in q]
+    return sum(float(z.sum()) for z in c) / max(1, sum(z.size for z in c))
+
+
 def obraz(mp4, plan, zle, R):
     """prvá snimka, prazdne miesta, bezpecna plocha a cas, kedy sa ktory kusok textu naozaj objavil"""
     w, h = 540, 960
@@ -141,7 +147,7 @@ def obraz(mp4, plan, zle, R):
         e = next((k for k, x in enumerate(EX) if x["t0"] <= t + 1e-6 < x["t1"]), None)
         if e is not None and t + 1e-6 >= EX[e]["tb"]:
             pis = any(a - .01 <= t <= b_ + .01 for a, b_ in EX[e]["d"])          # tri bodky stoja na mieste prveho riadku
-            S[e].append((t, [0 if pis else float(f[int(y0) // 2:int(y1) // 2 + 1, int(x0) // 2:int(x1) // 2 + 1].mean()) for x0, y0, x1, y1 in BOX[e]]))
+            S[e].append((t, [0 if pis else jas(f, q) for q in BOX[e]]))
         i += 1
     p.wait()
     R["snimok"], R["prva_snimka"] = i, round(prazdne[0], 3)

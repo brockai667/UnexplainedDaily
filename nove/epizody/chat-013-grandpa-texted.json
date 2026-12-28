@@ -1,0 +1,112 @@
+{
+ "id": "grandpa-texted",
+ "style": "story",
+ "title": "grandpa problem",
+ "turns": [
+  {
+   "who": "GUY",
+   "mood": "bored",
+   "user": "my grandpa died in june. he just texted me",
+   "ai": [
+    [
+     "calm",
+     "I am so sorry. That must be a scam."
+    ],
+    [
+     "list",
+     "1. Do not answer."
+    ],
+    [
+     "list",
+     "2. Block the number."
+    ]
+   ]
+  },
+  {
+   "who": "GUY",
+   "mood": "bored",
+   "user": "all capital letters and nine thumbs up. it is him",
+   "ai": [
+    [
+     "doubt",
+     "True. No scammer sends NINE thumbs up."
+    ],
+    [
+     "calm",
+     "But what does he want from you?"
+    ]
+   ]
+  },
+  {
+   "who": "GUY",
+   "mood": "bored",
+   "user": "he wants me to get out of his chair",
+   "ai": [
+    [
+     "worry",
+     "How does he know where you SIT?"
+    ],
+    [
+     "list",
+     "1. Stand up slowly."
+    ],
+    [
+     "list",
+     "2. Do not look behind you."
+    ]
+   ]
+  },
+  {
+   "who": "GUY",
+   "mood": "bored",
+   "user": "i moved to the sofa. he says shoes off",
+   "ai": [
+    [
+     "scream",
+     "HE IS IN THE ROOM! 🚨"
+    ],
+    [
+     "panic",
+     "1. Throw the phone in a lake!"
+    ],
+    [
+     "panic",
+     "2. Move to another country!"
+    ]
+   ]
+  },
+  {
+   "who": "GUY",
+   "final": true,
+   "pause": 0.5,
+   "user": "now he wrote: i was always proud of you",
+   "ai": [
+    [
+     "flip",
+     "Oh. Oh, GRANDPA! ❤️"
+    ],
+    [
+     "chill",
+     "He came back from the dead to tell you that."
+    ],
+    [
+     "party",
+     "GIVE HIM THE CHAIR! GIVE HIM THE HOUSE!"
+    ]
+   ]
+  },
+  {
+   "who": "GUY",
+   "mood": "bored",
+   "pause": 0.4,
+   "user": "wrong number. he meant my brother",
+   "ai": [
+    [
+     "calm",
+     "Block the number."
+    ]
+   ]
+  }
+ ],
+ "caption": "my brother also gets the chair"
+}

@@ -1,0 +1,26 @@
+# Chat reely: továreň
+
+Chlapík píše AI chatu svoj problém, chat panikári. Všetko beží na GitHube, zadarmo a bez počítača.
+
+**Ako to ide:** scenár `nove/epizody/chat-NNN-nazov.json` → hlasy → obraz → kontrola → hotové video v Release `zasoba` → denné zverejnenie.
+Každý deň sa vyrobia najviac 2 nové videá, kým ich v zásobe nečaká 7. Poradie = číslo v názve.
+
+## Pridať scenár
+1. Napíš ho na PC podľa `SPOLOCNE-chat.md` do `D:/Praca/praca/nove-formaty/ai-chat-reels/scripts3/pribehy/`. Ideál je 120 až 145 slov, teda 42 až 54 sekúnd.
+2. `python -X utf8 nove/chat/_sync.py --scenare` ho skopíruje sem s ďalším číslom. Prinesie aj nový motor, emoji a hotové zahrané hlasy.
+3. Commit a push. Nepovinné v scenári: `titulok` (do 60 znakov), `tags` (3 až 5), `hudba`, `bed` (`horror` alebo `sneaky`). Inak sa doplnia samy.
+
+Farba bubliny, podklad a hudba sa striedajú podľa čísla, preto nemeň poradie už hotových dielov.
+
+## Vyskúšať
+- V cloude: napíš názvy do `nove/skuska.txt` a pushni vetvu `sklad`. Video, hárok snímok a kontrola budú v behu ako artefakt, nič sa nezverejní.
+- Na PC len zvuk: `python -X utf8 nove/vyrob.py chat-002-bear-little-spoon --zvuk --out out`
+
+## Čo musí spraviť Damián
+- Nič povinné. Hlasy idú aj bez kľúča (edge-tts). Lepšie zahrané hlasy zapne tajomstvo `GEMINI_API_KEY` (uloží ho `zapni.py`), najviac 3 žiadosti na video, zadarmo.
+- Účty sú v `nove/kanal.json`: YouTube, Instagram, TikTok cez telefón. Mená a popisy účtov na sieťach si prepíš sám.
+
+## Keď niečo zlyhá
+- Video neprejde kontrolou (`nove/chat/kontrola.py`): do zásoby nejde, beh je červený a napíše prečo. Na ďalší deň sa skúsi znova. Keď padá stále, uprav scenár alebo daj jeho názov do `vyradene` v `nove/stav.json`.
+- Hlas neodpovedá: skúša sa znova, potom zaskočí iný hlas. Gemini zlyhá alebo je vyčerpané: hovorí edge-tts.
+- Dochádzajú scenáre (5 a menej): beh vypíše varovanie. Motor (`nove/chat/engine3/`) sa tu nikdy neupravuje, len na PC, a prenesie ho `_sync.py`.
