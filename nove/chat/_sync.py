@@ -160,7 +160,7 @@ def main():
     sys.path.insert(0, str(TU))
     import strih
     from engine3 import moods, tts
-    n = 0
+    n, pouzite = 0, set()
     for f in sorted((TU.parent / "epizody").glob("*.json")):
         d = json.loads(f.read_text(encoding="utf-8"))
         for e in {m.group() for t in d["turns"] for s in [t["user"], *[a[1] for a in t["ai"]]] for m in strih.EMO.finditer(s)}:
@@ -174,12 +174,17 @@ def main():
                 continue
             p = moods.slot(*r)                             # riadok zahral voice_batch.py na PC alebo skuska v tomto klone
             q = next((k for k in (pc / "cache3" / "tts" / p.name, p) if k.exists() and k.with_suffix(".json").exists()), None)
-            if q and not (TU / "hlasky" / f"{p.stem}.ogg").exists():
-                (TU / "hlasky").mkdir(exist_ok=True)
-                subprocess.run(["ffmpeg", "-v", "error", "-i", str(q), "-c:a", "libvorbis", "-q:a", "6", str(TU / "hlasky" / f"{p.stem}.ogg")], check=True)
-                shutil.copyfile(q.with_suffix(".json"), TU / "hlasky" / f"{p.stem}.json")
+            pouzite.add(p.stem)
+            o, j = TU / "hlasky" / f"{p.stem}.ogg", TU / "hlasky" / f"{p.stem}.json"
+            if q and not (o.exists() and j.exists() and j.read_bytes() == q.with_suffix(".json").read_bytes()):    # nova nahravka toho isteho riadku ma ine casy slov
+                o.parent.mkdir(exist_ok=True)
+                subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(q), "-c:a", "libvorbis", "-q:a", "6", str(o)], check=True)
+                shutil.copyfile(q.with_suffix(".json"), j)
                 n += 1
-    print("hlasky z Gemini nove:", n, "| motor:", "v poriadku" if ok else "NEUPLNY")
+    stare = [k for k in (TU / "hlasky").glob("line_*") if k.stem not in pouzite]          # patrili k textom, ktore uz v ziadnom scenari nie su
+    for k in stare:
+        k.unlink()
+    print("hlasky z Gemini nove:", n, "| nepotrebne prec:", len(stare) // 2, "| motor:", "v poriadku" if ok else "NEUPLNY")
     return 0 if ok else 1
 
 

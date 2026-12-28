@@ -19,7 +19,7 @@ MOOD = {
  "hello":  M((4.7, 5.4, 4.8), 218, (0, .5, 0), 12, -14.4, (.2,), .12, size=1.04, keep=.9),
  "calm":   M((4.4, 4.9, 4.4), 204, (0,), 10, -15.2, (0,), .13, size=1.02),
  "list":   M((5.8, 5.9, 6.0), 212, (.3, 0, -.6), 8, -14.8, (.2,), .05),
- "doubt":  M((3.9, 3.5, 3.1), 166, (-.8, -1, 1.8), 8, -16.4, (-.35,), .16, .075, .985, keep=.6),
+ "doubt":  M((3.7, 3.3, 3.0), 166, (-.8, -1, 1.8), 8, -16.4, (-.35,), .16, .075, .985, keep=.6),
  "worry":  M((5.0, 5.9, 6.8), 240, (-.5, .2, 1), 11, -14.0, (.35, .5), .06, keep=.7, even=.35),
  "panic":  M((5.3, 7.4, 9.8), 288, (-2.5, 0, 3.2), 11, -13.0, (.6, .9), .03, size=1.02, vol=(-1, 0, 1), keep=.5, drive=1.1, even=.5),
  "scream": M((6.0, 5.4, 4.4), 360, (-.5, .5, 1), 10, -12.2, (1,), .04, size=1.03, keep=.6, drive=2),
@@ -38,7 +38,7 @@ MOOD = {
  "detail":   M((3.4, 3.1, 2.8), 142, (0, 0, -.8), 7, -14.8, (0,), .24, .07)}
 OLD = {"alarm": "panic", "guy": "bored", "guy_smug": "proud", "gary": "bored", "linda": "report", "hype": "hello", "help": "calm", "sus": "doubt", "wait": "freeze", "clue": "worry"}      # moods of the older reels
 FLAT = {"hello": "calm", "list": "calm", "doubt": "worry", "panic": "alarm", "freeze": "worry", "flip": "calm", "chill": "calm"}      # the old low and calm voice, for comparison
-ROW = {"list": ((1, 1.12, .96, 1.1), (0, 1.5, -1, .8)), "panic": ((.93, 1.07, .95, 1.1), (0, 1.2, 1.6, 2.4)), "worry": ((1, 1.14, 1, 1.14), (0, 1, .5, 1.5)), "hello": ((1, .86, 1.04, .9), (0, -1.5, 1, -1)), "calm": ((1, 1.14, .97), (0, 1, -1)), "doubt": ((1, .86, .98), (0, -1.2, .5)),
+ROW = {"list": ((1, 1.12, .96, 1.1), (0, 1.5, -1, .8)), "panic": ((.92, 1.1, .9, 1.12), (0, 1.2, 2, 2.8)), "worry": ((1, 1.14, 1, 1.14), (0, 1, .5, 1.5)), "hello": ((1, .86, 1.04, .9), (0, -1.5, 1, -1)), "calm": ((1, 1.14, .97), (0, 1, -1)), "doubt": ((1, .86, .98), (0, -1.2, .5)),
        "freeze": ((1, .86, 1), (0, -1, -.5)), "report": ((1, 1.14, .98, 1.15), (0, -.6, .6, 0)), "party": ((1, 1.1, .95), (0, 1.2, .5)), "chill": ((1, 1.15, .95), (0, 1.2, -.8)), "scream": ((1, .9), (0, 1.5))}      # several lines of the same mood in a row: tempo x, semitones +
 SMALL = set("a an the of to in on at is it's its i my your his her he she and or do does you we they this that there was be are am i'm not".split())
 ACRONYM = set("AI TV USB DNA ID GPS CEO HR UFO VIP DJ PIN ATM SUV PDF OK FAQ USA UK EU DIY CCTV".split())
@@ -135,6 +135,9 @@ def throat(x, eff, air, seed=3):
     y = np.fft.irfft(Y, N, axis=1)*w; o = np.zeros(len(P)); s = np.zeros(len(P))
     for i in range(F): o[i*H:i*H+N] += y[i]; s[i*H:i*H+N] += w*w
     return (o/np.maximum(s, 1e-3))[N:N+len(x)]
+def pitch(y, lo, hi):
+    """median pitch of the voiced part, 0 = none"""
+    import parselmouth; q = parselmouth.Sound(y, SR).to_pitch_ac(time_step=.01, pitch_floor=lo, pitch_ceiling=hi+40).selected_array["frequency"]; return float(np.median(q[q > 0])) if (q > 0).sum() > 5 else 0.0
 def level(y): k = np.abs(y); return 20*np.log10(np.sqrt(np.mean(y[k > k.max()*.05]**2))+1e-9)
 def ff(y, af): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-af", af, "-f", "f32le", "-"], input=y.astype(np.float32).tobytes(), capture_output=True, check=True).stdout, np.float32).astype(float)
 def shape(x, W, text, mood, who="BOT", src="edge", tempo=1.0, st=0.0, part=(0, 1), hz=1.0):
@@ -151,7 +154,7 @@ def shape(x, W, text, mood, who="BOT", src="edge", tempo=1.0, st=0.0, part=(0, 1
     kt.append(max(T, kt[-1]+.01)); ks.append(1.0); u = lambda t: np.interp(t, kt, ks); U = lambda t: part[0]+(part[1]-part[0])*u(t)
     # 3. tempo: the curve of the mood, longer accented words, exact total length
     v = np.linspace(part[0], part[1], 41); goal = S/(tempo/np.mean(1/curve(m["sps"], v))); gaps = [m["word"] if m["word"] and i < n-1 and tts.norm(tk[i]) not in SMALL and not re.search(r"[.,!?…:]\W*$", tk[i]) else 0 for i in range(n)]
-    grow = [(1.22 if l else 1)*g for l, g in zip(loud, long)]; grow[0] *= 1.45 if who != "BOT" and tts.norm(tk[0]) in SMALL else 1      # "he" and "it" at the start carry the story and are easily lost
+    grow = [(1.22 if l else 1)*g for l, g in zip(loud, long)]; grow[0] *= 1.45 if who != "BOT" and tts.norm(tk[0]) in SMALL else 1; grow[-1] *= 1.35 if mood == "panic" and n > 2 else 1      # "he" and "it" at the start carry the story and are easily lost; so does the last word of a panic
     goal += sum((g-1)*s*np.mean(1/curve(m["sps"], v))*.8 for g, s in zip(grow, syl) if g > 1.01); spoken = max(.45*goal, goal-sum(gaps))
     w_ = np.arange(0, T+.005, .005); d_ = np.maximum(np.gradient(u(w_), .005)*T, .35); h_ = np.hanning(81); d_ = np.convolve(np.pad(d_, 40, "edge"), h_/h_.sum(), "valid"); even = np.clip(d_/d_.mean(), .6, 1.6)**m["even"]
     def factor(t):
@@ -168,7 +171,13 @@ def shape(x, W, text, mood, who="BOT", src="edge", tempo=1.0, st=0.0, part=(0, 1
         return r_
     top = 380 if who not in ("BOT", "LINDA") else 640; low = 60 if who not in ("BOT", "LINDA") else 95; wide = [None]
     def melody(d): have = np.percentile(d, 90)-np.percentile(d, 10); return d*float(np.clip(m["wide"]/max(have, 1.0), .55, 1.45))
-    y, mp = bend(y, u, fac, lambda uu: hz*m["hz"]*2**((curve(m["st"], part[0]+(part[1]-part[0])*uu)+st)/12), melody, m["keep"], low, top, accent); B = [(mp(p), mp(r)) for p, r in B]
+    aim = lambda c: lambda uu: c*hz*m["hz"]*2**((curve(m["st"], part[0]+(part[1]-part[0])*uu)+st)/12); raw = y; y, mp = bend(raw, u, fac, aim(1), melody, m["keep"], low, top, accent)
+    if src == "gemini" and max(m["air"]) < .5:           # a creaky man sometimes comes out at a wrong pitch: measure it, bend it once more, keep the better one
+        want = float(np.median(aim(1)(np.linspace(0, 1, 21)))); off = lambda z: np.log2(max(40, pitch(z, low, top))/want); o = off(y)
+        if abs(o) > .11:
+            y2, mp2 = bend(raw, u, fac, aim(float(np.clip(2**-o, .62, 1.6))), melody, m["keep"], low, top, accent)
+            if abs(off(y2)) < abs(o)-.09: y, mp = y2, mp2
+    B = [(mp(p), mp(r)) for p, r in B]
     # 5. small silences between words
     if any(gaps):
         o, C, add, last = [], [], 0.0, 0
