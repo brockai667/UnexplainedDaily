@@ -1,9 +1,10 @@
 {
  "id": "chat-001-tiger-door",
  "style": "story",
- "title": "Gary's First Night at the Zoo",
+ "title": "tiger problem",
+ "titulok": "Gary's First Night at the Zoo",
  "caption": "gary was employee of the month",
- "tags": ["#funny", "#darkhumor", "#storytime", "#tiger"],
+ "tags": ["#funny", "#storytime", "#darkhumor", "#tiger"],
  "turns": [
   {"who": "GARY", "mood": "bored", "user": "gary here. new night guard in zoo. one door is open",
    "ai": [["hello", "Hi Gary! 👋"], ["calm", "Doors in a zoo should always be closed."], ["list", "1. Close the door."], ["list", "2. Read the sign on it."]]},

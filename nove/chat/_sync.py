@@ -1,7 +1,10 @@
 # -*- coding: utf-8 -*-
 """Prenesie z PC najnovsi hlasovy motor chat reelov a podklady, ktore cloud potrebuje. Spusta sa len na PC:
 
-    python -X utf8 nove/chat/_sync.py [--pc D:/Praca/praca/nove-formaty/ai-chat-reels]
+    python -X utf8 nove/chat/_sync.py [--scenare] [--pc D:/Praca/praca/nove-formaty/ai-chat-reels]
+
+  --scenare  navyse prida nove scenare z PC (scripts3/pribehy/*.json) ako nove/epizody/chat-<dalsie cislo>-<meno>.json;
+             scenar, ktory tu uz je, sa len obnovi (cislo mu ostane), ak este nevysiel
 
   engine3/  tts.py, moods.py, sfx.py, synth.py = doslovna kopia, nikdy tu neupravovat (upravy patria do priecinka na PC)
   pismo/    Roboto (OFL)
@@ -33,10 +36,31 @@ def kopia(a, b):
     return True
 
 
+def scenare(pc):
+    E = TU.parent / "epizody"
+    E.mkdir(exist_ok=True)
+    st = json.loads((TU.parent / "stav.json").read_text(encoding="utf-8"))
+    vysli = {v["slug"] for v in st["vydane"]} | set(st["fronta"])
+    for f in sorted((pc / "scripts3" / "pribehy").glob("*.json"), key=lambda f: (round(f.stat().st_mtime / 600), f.name)):
+        if f.name.startswith("_"):
+            continue
+        d = json.loads(f.read_text(encoding="utf-8"))
+        mam = {q.stem.split("-", 2)[2]: q for q in E.glob("chat-*.json")}
+        cislo = max([int(q.stem.split("-")[1]) for q in mam.values()], default=0) + 1
+        ciel = mam.get(f.stem) or E / f"chat-{cislo:03d}-{f.stem}.json"
+        nove = json.dumps(d, ensure_ascii=False, indent=1) + "\n"
+        if ciel.exists() and (ciel.stem in vysli or ciel.read_text(encoding="utf-8") == nove):
+            continue
+        print("scenar", "obnoveny" if ciel.exists() else "novy", ciel.stem)
+        ciel.write_text(nove, encoding="utf-8", newline="\n")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--pc", default="D:/Praca/praca/nove-formaty/ai-chat-reels")
-    pc = Path(ap.parse_args().pc)
+    ap.add_argument("--scenare", action="store_true")
+    a = ap.parse_args()
+    pc = Path(a.pc)
     ok = all([kopia(pc / "engine3" / f, TU / "engine3" / f) for f in ("tts.py", "moods.py", "sfx.py")])
     ok &= kopia(pc.parent / "hudba" / "synth.py", TU / "engine3" / "synth.py")
     (TU / "engine3" / "__init__.py").touch()
@@ -49,6 +73,8 @@ def main():
             subprocess.run(["ffmpeg", "-v", "error", "-ss", str(od), "-t", "28", "-i", str(pc.parent / "hudba" / "out" / f"{meno}.wav"), "-c:a", "libvorbis", "-q:a", "6", str(b)], check=True)
             print("nove ", b.relative_to(TU))
     (TU / "hudba" / "hudba.json").write_text(json.dumps({k: {"bpm": v[1]} for k, v in HUDBA.items()}, indent=1), encoding="utf-8", newline="\n")
+    if a.scenare:
+        scenare(pc)
     # emoji a hlasky podla scenarov
     sys.path.insert(0, str(TU))
     import strih

@@ -1,1 +1,4 @@
 chat-001-tiger-door
+chat-002-bear-little-spoon
+chat-004-hand-under-bed
+chat-006-man-in-attic

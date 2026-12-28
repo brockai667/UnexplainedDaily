@@ -1,0 +1,116 @@
+{
+ "id": "wrong-house",
+ "style": "story",
+ "title": "house problem",
+ "turns": [
+  {
+   "who": "GUY",
+   "mood": "bored",
+   "user": "i think i destroyed the wrong house",
+   "snd": "boom",
+   "ai": [
+    [
+     "hello",
+     "Don't worry, everybody makes small mistakes! 😊"
+    ],
+    [
+     "list",
+     "1. Stop the machine."
+    ],
+    [
+     "list",
+     "2. Put everything back."
+    ]
+   ]
+  },
+  {
+   "who": "GUY",
+   "mood": "bored",
+   "user": "only the shower is still there. with a man in it",
+   "ai": [
+    [
+     "doubt",
+     "Is he... STILL showering?"
+    ],
+    [
+     "list",
+     "1. Say sorry."
+    ],
+    [
+     "list",
+     "2. Bring him a towel."
+    ]
+   ]
+  },
+  {
+   "who": "GUY",
+   "mood": "bored",
+   "user": "he has shampoo in his eyes. he doesn't know yet",
+   "ai": [
+    [
+     "worry",
+     "Then he must NOT open them!"
+    ],
+    [
+     "panic",
+     "1. Give him more shampoo!"
+    ],
+    [
+     "panic",
+     "2. Build a wall! FAST!"
+    ]
+   ]
+  },
+  {
+   "who": "GUY",
+   "mood": "bored",
+   "user": "he says it's cold. i should close the window",
+   "ai": [
+    [
+     "scream",
+     "WHAT WINDOW?! THERE IS NO HOUSE! 🚨"
+    ],
+    [
+     "panic",
+     "Quick! Make a window sound!"
+    ]
+   ]
+  },
+  {
+   "who": "GUY",
+   "mood": "proud",
+   "user": "i said click. he said thanks. now he's singing",
+   "ai": [
+    [
+     "freeze",
+     "Good. This song must NEVER end."
+    ]
+   ]
+  },
+  {
+   "who": "GUY",
+   "final": true,
+   "pause": 0.5,
+   "user": "i know that voice. it's carl. he still has my charger",
+   "ai": [
+    [
+     "flip",
+     "Oh. Wait. CHARGER Carl?"
+    ],
+    [
+     "party",
+     "THEN IT WAS THE RIGHT HOUSE! 🎉"
+    ],
+    [
+     "chill",
+     "Take your charger. And his towel."
+    ],
+    [
+     "calm",
+     "Now start the machine. You forgot the shower."
+    ]
+   ]
+  }
+ ],
+ "caption": "he had it for two years"
+}

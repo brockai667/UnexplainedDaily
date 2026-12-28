@@ -92,6 +92,11 @@ def request_all(lines, take=0):
     return [(g, good([lines[i] for i in g], take)) for g in groups if g]
 def ident(lines, take):
     return hashlib.sha1(json.dumps([[(s, STYLE[m], w) for s, m, w in lines], {k: VOICES[k] for k in sorted(two(lines))}, take], sort_keys=True).encode()).hexdigest()[:16]
+LEFT = [10**6]          # how many Gemini requests this run may still send (voice_batch.py --max N)
+class Spent(RuntimeError): pass
+def post(path, b):
+    if LEFT[0] < 1: raise Spent("no voice: the agreed number of Gemini requests is used up")
+    LEFT[0] -= 1; return json.load(urllib.request.urlopen(urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/"+path, json.dumps(b).encode(), {"x-goog-api-key": key(), "Content-Type": "application/json"}), timeout=280))
 def call(kind, model, lines):
     """one request -> wav bytes (24 kHz mono)"""
     if kind == "inter":
@@ -101,7 +106,7 @@ def call(kind, model, lines):
         a, c = two(lines); url = f"models/{model}:generateContent"
         t = f"Read this dialogue between {a} and {c} exactly as written, every single line, in order. Follow the acting notes in brackets, never read them aloud.\n"+"\n".join(f"{s}: [{STYLE[m]}] {w}" for s, m, w in lines)
         b = {"contents": [{"parts": [{"text": t}]}], "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"multiSpeakerVoiceConfig": {"speakerVoiceConfigs": [{"speaker": s, "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": VOICES[s].capitalize()}}} for s in (a, c)]}}}}
-    r = json.load(urllib.request.urlopen(urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/"+url, json.dumps(b).encode(), {"x-goog-api-key": key(), "Content-Type": "application/json"}), timeout=280))
+    r = post(url, b)
     if kind == "inter": return next(base64.b64decode(c["data"]) for st in r.get("steps", []) for c in st.get("content", []) if c.get("type") == "audio")
     d = base64.b64decode(r["candidates"][0]["content"]["parts"][0]["inlineData"]["data"]); q = io.BytesIO()
     with wave.open(q, "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000); w.writeframes(d)
@@ -114,7 +119,7 @@ def solo(model, lines, take=0):
         if not p.exists():
             t = "Voice actor script. Say every line exactly as written, in order, with a short pause after each line. The notes in brackets say how to act, never read them aloud.\n"+"\n".join(f"[{STYLE[m]}] {w}" for _, m, w in mine)
             b = {"contents": [{"parts": [{"text": t}]}], "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": VOICES[s].capitalize()}}}}}
-            r = json.load(urllib.request.urlopen(urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent", json.dumps(b).encode(), {"x-goog-api-key": key(), "Content-Type": "application/json"}), timeout=280))
+            r = post(f"models/{model}:generateContent", b)
             with wave.open(str(p), "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000); w.writeframes(base64.b64decode(r["candidates"][0]["content"]["parts"][0]["inlineData"]["data"]))
         x = load(p); cuts, lost = borders(mine, hear(p), x)
         if lost: raise Lost(p, [mine[i] for i in lost])
@@ -134,6 +139,7 @@ def request(lines, take=0):
                 msg = e.read()[:500].decode(errors="replace"); err.append(f"{model}: HTTP {e.code} {msg[:160]}"); w = re.search(r"retry in (\d+)(?:\.\d+)?s", msg)
                 if e.code == 429 and w and int(w[1]) < 90 and "per day" not in msg: time.sleep(int(w[1])+2); continue
                 if e.code < 500: break
+            except Spent as e: raise Spent(f"{e} ("+" | ".join(err)+")")
             except Lost as e: err.append(f"{model}: {len(e.args[1])} lines missing"); e.args[0].unlink(missing_ok=True)      # speak that speaker again
             except Exception as e: err.append(f"{model}: {type(e).__name__} {str(e)[:120]}")
             time.sleep(4)

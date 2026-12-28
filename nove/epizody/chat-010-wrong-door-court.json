@@ -1,0 +1,119 @@
+{
+ "id": "wrong-door-court",
+ "style": "story",
+ "title": "court problem",
+ "turns": [
+  {
+   "who": "GUY",
+   "mood": "bored",
+   "user": "i took the wrong door. now i'm the judge",
+   "ai": [
+    [
+     "hello",
+     "Haha, good one, your honor! 😊"
+    ],
+    [
+     "list",
+     "1. Find the right door."
+    ],
+    [
+     "list",
+     "2. Leave quietly."
+    ]
+   ]
+  },
+  {
+   "who": "GUY",
+   "mood": "bored",
+   "user": "it was cold. i put on the black dress",
+   "ai": [
+    [
+     "doubt",
+     "That is... the judge's robe."
+    ],
+    [
+     "list",
+     "1. Take it off."
+    ],
+    [
+     "list",
+     "2. Do NOT sit down."
+    ]
+   ]
+  },
+  {
+   "who": "GUY",
+   "mood": "bored",
+   "user": "i sat down. they wanted a number. i said forty",
+   "ai": [
+    [
+     "doubt",
+     "Forty... what?"
+    ],
+    [
+     "panic",
+     "Forty WHAT?!"
+    ]
+   ]
+  },
+  {
+   "who": "GUY",
+   "mood": "bored",
+   "user": "years i think. he's crying now. maybe he wanted fifty",
+   "ai": [
+    [
+     "scream",
+     "NOBODY WANTS FIFTY! 🚨"
+    ],
+    [
+     "panic",
+     "1. Bring him back!"
+    ],
+    [
+     "panic",
+     "2. Say you meant MINUTES!"
+    ]
+   ]
+  },
+  {
+   "who": "GUY",
+   "mood": "proud",
+   "user": "too late. i found the hammer. i hit it twice",
+   "ai": [
+    [
+     "panic",
+     "TWICE?! Now he has EIGHTY!"
+    ],
+    [
+     "freeze",
+     "Put the hammer down. No more numbers."
+    ]
+   ]
+  },
+  {
+   "who": "GUY",
+   "final": true,
+   "pause": 0.5,
+   "user": "the next one is me. i parked wrong",
+   "ai": [
+    [
+     "flip",
+     "Oh. Wait. YOU are next?"
+    ],
+    [
+     "flip",
+     "And YOU are the judge?"
+    ],
+    [
+     "party",
+     "HIT THE HAMMER, YOUR HONOR! NOT GUILTY! 🎉"
+    ],
+    [
+     "party",
+     "AND THE PARKING GUY GETS FIFTY!"
+    ]
+   ]
+  }
+ ],
+ "caption": "the dress even has pockets"
+}

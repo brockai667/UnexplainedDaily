@@ -14,7 +14,7 @@ EDGE = {"BOT": ("en-US-AvaMultilingualNeural", 184, 4.9), "GUY": ("en-US-AndrewN
 # eff = vocal effort (-1 soft .. 1 shouting: spectral tilt), air = share of whisper, gap = longest silence inside, word = silence put between words, size = mouth (above 1 = smile, smaller), keep = how much of the natural falling melody stays
 def M(sps, hz, st, wide, db, eff=(0,), gap=.10, word=0, size=1.0, air=(0,), vol=(0,), keep=1.0, drive=0): return dict(sps=sps, hz=hz, st=st, wide=wide, db=db, eff=eff, gap=gap, word=word, size=size, air=air, vol=vol, keep=keep, drive=drive)
 MOOD = {
- "hello":  M((4.7, 5.5, 4.8), 232, (.5, 1.5, .5), 13, -14.2, (.25,), .10, size=1.05, keep=.6),
+ "hello":  M((4.7, 5.5, 4.8), 218, (.5, 1.5, .5), 13, -14.2, (.25,), .10, size=1.05, keep=.6),
  "calm":   M((4.4, 4.9, 4.3), 204, (0, 0, -.5), 10, -15.2, (0,), .13, size=1.02),
  "list":   M((5.9, 6.1, 6.3), 216, (.5, 0, -1), 7, -14.6, (.3,), .04),
  "doubt":  M((3.9, 3.4, 3.0), 164, (-1, -1.5, 2.5), 7, -17.2, (-.5,), .16, .085, .98, keep=.4),
@@ -22,14 +22,14 @@ MOOD = {
  "panic":  M((6.3, 7.5, 8.9), 285, (-2.5, 0, 3.5), 11, -12.7, (.6, 1), .025, size=1.03, vol=(-1.5, 0, 1.5), keep=.2, drive=1.2),
  "scream": M((6.2, 5.4, 4.2), 365, (-.5, .5, 1.5), 10, -11.6, (1,), .03, size=1.04, keep=.3, drive=2.4),
  "freeze": M((3.3, 2.9, 2.6), 142, (.5, 0, -1.5), 4.5, -19.6, (-1,), .22, .05, .97, (.45,)),
- "flip":   M((1.8, 3.6, 6.2, 7.4), 226, (-6, -1.5, 2.5, 4), 11, -13.4, (-1, -.2, .5, .7), .34, size=1.02, air=(.3, 0, 0, 0), vol=(-7, -2.5, 0, 1), keep=.2),
+ "flip":   M((1.8, 3.6, 6.0, 7.0), 226, (-6, -1.5, 2.5, 4), 11, -13.4, (-1, -.2, .5, .7), .34, size=1.02, air=(.3, 0, 0, 0), vol=(-7, -2.5, 0, 1), keep=.2),
  "chill":  M((4.6, 4.0, 3.4), 194, (1, .5, -1.5), 13, -15.4, (-.2,), .2),
- "party0": M((3.4, 2.4), 292, (-3, 1.5, 0), 10, -11.8, (.9,), .06, size=.96, keep=.2, drive=2),
- "party":  M((6.2, 6.8, 5.4), 306, (0, .5, 1.5), 13, -11.5, (.9,), .05, size=.96, keep=.4, drive=2),
+ "party0": M((3.4, 2.4), 264, (-3, 1.5, 0), 10, -11.8, (.9,), .06, size=.96, keep=.2, drive=2),
+ "party":  M((6.1, 6.7, 5.4), 290, (0, .5, 1.5), 13, -11.5, (.9,), .05, size=.96, keep=.4, drive=2),
  "report": M((5.5, 5.5, 5.5), 184, (0,), 3.5, -15.6, (-.1,), .12, keep=.5),
  # the human: dry, a little tired. "detail" = the good detail that turns the story, said as if it were nothing (used by itself for the last message)
- "bored":    M((4.6, 4.3, 3.9), 122, (.6, 0, -1.2), 6, -14.8, (-.15,), .15),
- "proud":    M((4.8, 4.4, 3.7), 138, (0, .5, 1), 10, -14.2, (.15,), .16, size=1.02, keep=.6),
+ "bored":    M((4.3, 4.0, 3.6), 122, (.6, 0, -1.2), 6, -14.8, (-.15,), .15),
+ "proud":    M((4.6, 4.2, 3.6), 138, (0, .5, 1), 10, -14.2, (.15,), .16, size=1.02, keep=.6),
  "whisper":  M((4.4, 4.2, 3.8), 118, (0,), 5, -19.0, (-.7,), .16, air=(.92,)),
  "hurry":    M((5.5, 6.1, 6.6), 148, (-.8, 0, 1), 8, -13.6, (.3,), .035, keep=.5),
  "relieved": M((3.2, 3.6, 3.0), 116, (2.5, 0, -2.5), 8, -15.6, (-.45,), .26, air=(.28, .08, .15)),
@@ -114,7 +114,7 @@ def bend(x, u, factor, target, k, keep, lo, hi, accent):
     if n > 6:
         t = np.array([call(pt, "Get time from index", i+1) for i in range(n)]); st = 12*np.log2(np.array([call(pt, "Get value at index", i+1) for i in range(n)])); med = np.median(st); st = np.clip(st, med-9, med+10); uu = u(t)
         if len(t) > 12 and np.ptp(uu) > .3: p = np.polyfit(uu, st, 1); st = st-(1-keep)*p[0]*(uu-uu.mean())
-        new = target(uu)*2**((k(st-np.median(st))+accent(t))/12); new = np.clip(new, 62, 620); q = call("Create PitchTier", "p", 0, T)
+        aim = target(uu); new = aim*2**(k(st-np.median(st))/12); w = factor(t); mid = lambda z: z[np.argsort(z)][np.searchsorted(np.cumsum(w[np.argsort(z)]), w.sum()/2)]; new = np.clip(new*np.clip(mid(aim)/mid(new), .8, 1.25)*2**(accent(t)/12), 62, 620); q = call("Create PitchTier", "p", 0, T)
         for a, b in zip(t, new): call(q, "Add point", float(a), float(b))
         call([q, man], "Replace pitch tier")
     g = np.linspace(0, T, max(8, int(T/.02))); fac = factor(g); d = call("Create DurationTier", "d", 0, T)
@@ -136,7 +136,7 @@ def shape(x, W, text, mood, who="BOT", src="edge", tempo=1.0, st=0.0, part=(0, 1
     """raw line -> acted line. W = [(start, end)] of every spoken word in x, tempo and st = planned contrast, part = which piece of the mood's curve this line takes (a flip can run over two lines)"""
     m = MOOD[mood]; said, loud, long = prepare(text); tk = tokens(said); n = len(tk); syl = np.array([max(1, tts.syllables(w)) for w in tk], float); S = syl.sum()
     # 1. cut to the voice, shorten silences
-    e = np.sqrt(np.convolve(x**2, np.ones(480)/480, "same")); q = np.where(e > e.max()*(.018 if src == "gemini" else .009))[0]; a, b = max(0, q[0]-int(.012*SR)), min(len(x), q[-1]+int(.03*SR)); y, new = tts.tighten(x[a:b], m["gap"]); B = [(new(max(0, p-a/SR)), new(max(0, r-a/SR))) for p, r in W]
+    e = np.sqrt(np.convolve(x**2, np.ones(480)/480, "same")); q = np.where(e > e.max()*.018)[0]; a, b = max(0, q[0]-int(.012*SR)), min(len(x), q[-1]+int(.045*SR)); y, new = tts.tighten(x[a:b], m["gap"]); B = [(new(max(0, p-a/SR)), new(max(0, r-a/SR))) for p, r in W]
     # 2. mouth size: played faster = smaller mouth, the pitch comes back below
     if abs(m["size"]-1) > .003: y = ff(y, f"asetrate={int(SR*m['size'])},aresample={SR}"); B = [(p/m["size"], r/m["size"]) for p, r in B]
     T = len(y)/SR; kt = [0.0]; ks = [0.0]
@@ -147,8 +147,9 @@ def shape(x, W, text, mood, who="BOT", src="edge", tempo=1.0, st=0.0, part=(0, 1
     # 3. tempo: the curve of the mood, longer accented words, exact total length
     v = np.linspace(part[0], part[1], 41); goal = S/(tempo/np.mean(1/curve(m["sps"], v))); gaps = [m["word"] if m["word"] and i < n-1 and tts.norm(tk[i]) not in SMALL and not re.search(r"[.,!?…:]\W*$", tk[i]) else 0 for i in range(n)]
     grow = [(1.22 if l else 1)*g for l, g in zip(loud, long)]; goal += sum((g-1)*s*np.mean(1/curve(m["sps"], v))*.8 for g, s in zip(grow, syl) if g > 1.01); spoken = max(.45*goal, goal-sum(gaps))
+    w_ = np.arange(0, T+.005, .005); d_ = np.maximum(np.gradient(u(w_), .005)*T, .35); h_ = np.hanning(81); d_ = np.convolve(np.pad(d_, 40, "edge"), h_/h_.sum(), "valid"); even = np.clip(d_/d_.mean(), .6, 1.6)**(.65 if who == "BOT" else .3)
     def factor(t):
-        f = 1/curve(m["sps"], U(t))
+        f = np.interp(t, w_, even)/curve(m["sps"], U(t))
         for (p, r), g in zip(B, grow): f = f*(1+(g-1)*((t >= p) & (t <= r)))
         return f
     g = np.linspace(0, T, 400); c = spoken/(np.mean(factor(g))*T); far = float(c*np.mean(factor(g))); fac = lambda t: np.clip(c*factor(t), .42, 3.6)
@@ -248,7 +249,7 @@ def store(lines, wav, only=None):
         with wave.open(str(p), "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR//2); w.writeframes(y.tobytes())
         at = {n: (max(0, W[hit[k]][0]-a), W[hit[k]][1]-a) for n, k in enumerate(ks) if k in hit}; p.with_suffix(".json").write_text(json.dumps(fill(at, len(ks), b-a)))
     return bad
-def ask(stories, tries=1, words=260):
+def ask(stories, tries=1, words=420):
     """several stories in as few free Gemini requests as possible: all missing human lines + the party lines, at most 2 speakers and about `words` words in one request -> lines that are still missing"""
     todo = list(dict.fromkeys((l[0], l[1], l[2]) for s in stories for l in s if wanted(l) and not slot(*l).exists()))
     for take in range(tries):

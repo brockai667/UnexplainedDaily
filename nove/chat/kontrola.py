@@ -166,7 +166,8 @@ def obraz(mp4, plan, zle, R):
             if kon < 6:
                 zle.append(f"text v case {c:.1f} s sa neobjavil")
                 continue
-            odchylky.append((float(T[np.argmax(B[:, j] > kon * .5)] - c - .05), c))
+            tma = np.flatnonzero(B[:, j] <= kon * .5)              # od poslednej tmavej snimky; predtym cez to miesto preletela bublina
+            odchylky.append((float(T[min(len(T) - 1, tma[-1] + 1 if len(tma) else 0)] - c - .05), c))
     if odchylky:
         m = max(odchylky, key=lambda q: abs(q[0]))
         R["slovo_na_obraze_max_odchylka"] = [round(m[0], 2), round(m[1], 1)]

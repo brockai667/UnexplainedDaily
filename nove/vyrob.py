@@ -25,7 +25,7 @@ import strih                                               # noqa: E402
 from engine3 import moods                                  # noqa: E402
 
 CIEL, STROP = 54.0, 57.0                                   # sekundy: od CIEL sa skracuju pauzy a zrychluje rec, nad STROP uz treba skratit scenar
-ZNACKY = ["#funny", "#storytime", "#chat", "#ai"]
+ZNACKY = ["#funny", "#storytime", "#darkhumor", "#aichat"]
 
 
 def nacitaj(slug):
@@ -43,15 +43,22 @@ def nacitaj(slug):
     return d
 
 
+def titulok(d):
+    """titulok pre siete do 60 znakov: "titulok" zo scenara, inak prva veta prveho chlapikovho odkazu + kratky nazov (a bear is sleeping in my bed | bear problem)"""
+    n = re.sub(r"\s+", " ", d["title"]).strip()
+    t = re.sub(r"\s+", " ", d.get("titulok", "")).strip()
+    if not t:
+        prva = strih.EMO.sub("", re.split(r"(?<=[.!?])\s", d["turns"][0]["user"])[0]).strip().rstrip(".")
+        t = f"{prva} | {n}" if len(n) <= 24 and len(prva) + 3 + len(n) <= 60 else n if len(n) > 24 or len(prva) > 60 else prva
+    return t if len(t) <= 60 else t[:60].rsplit(" ", 1)[0]
+
+
 def popis(d):
     """titulok, prazdny riadok, popis s 3 az 5 hashtagmi"""
-    t = re.sub(r"\s+", " ", d["title"]).strip()
-    if len(t) > 60:
-        t = t[:60].rsplit(" ", 1)[0]
     c = re.sub(r"\s*#\w+", "", d["caption"]).strip()
     z = [("#" + re.sub(r"\W", "", q)).lower() for q in (d.get("tags") or re.findall(r"#\w+", d["caption"]))]
     z = list(dict.fromkeys(z + ZNACKY))[:max(4, min(5, len(z)))]
-    return f"{t}\n\n{c}\n\n{' '.join(z)}\n"
+    return f"{titulok(d)}\n\n{c}\n\n{' '.join(z)}\n"
 
 
 def vyrob(slug, out, len_zvuk=False, zabery=False):
@@ -94,7 +101,7 @@ def vyrob(slug, out, len_zvuk=False, zabery=False):
         krok(f"zvuk {lu} LUFS, spicka {tp} dB")
         return []
 
-    v = {"PISMO": (TU / "chat" / "pismo" / "Roboto.ttf").as_uri(), "FARBA": farba, "CISLA": cisla, "TELO": telo, "OBAL": strih.bohato(d["turns"][0]["user"]), "OS": json.dumps(tl)}
+    v = {"PISMO": (TU / "chat" / "pismo" / "Roboto.ttf").as_uri(), "FARBA": farba, "CISLA": cisla, "TELO": telo, "TITUL": strih.bohato(d["title"]) if len(d["title"]) <= 30 else "", "OBAL": strih.bohato(d["turns"][0]["user"]), "OS": json.dumps(tl)}
     stranka = praca / "stranka.html"
     stranka.write_text(re.sub(r"\{\{(\w+)\}\}", lambda m: v[m[1]], (TU / "chat" / "stranka.html").read_text(encoding="utf-8")), encoding="utf-8")
     idx, uniq, sprava = kresli.rozvrh(stranka, tl["dur"], out / f"{slug}.jpg")

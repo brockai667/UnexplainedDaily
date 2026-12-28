@@ -1,0 +1,120 @@
+{
+ "id": "bear-little-spoon",
+ "style": "story",
+ "title": "bear problem",
+ "turns": [
+  {
+   "who": "GUY",
+   "mood": "bored",
+   "user": "a bear is sleeping in my bed. which side do i take",
+   "ai": [
+    [
+     "hello",
+     "The other side of the door! 🐻"
+    ],
+    [
+     "list",
+     "1. Walk out slowly."
+    ],
+    [
+     "list",
+     "2. Close the door."
+    ]
+   ]
+  },
+  {
+   "who": "GUY",
+   "mood": "whisper",
+   "user": "i can't. i am the little spoon",
+   "snd": "growl",
+   "ai": [
+    [
+     "doubt",
+     "So the bear is... HUGGING you."
+    ],
+    [
+     "freeze",
+     "Do not move. Be a pillow."
+    ]
+   ]
+  },
+  {
+   "who": "GUY",
+   "mood": "whisper",
+   "user": "he is licking my ear",
+   "ai": [
+    [
+     "worry",
+     "That is not a kiss. He is TASTING you!"
+    ],
+    [
+     "list",
+     "1. Do not laugh."
+    ],
+    [
+     "list",
+     "2. Taste bad."
+    ]
+   ]
+  },
+  {
+   "who": "GUY",
+   "mood": "bored",
+   "user": "he has a thumb in his mouth. it's mine",
+   "ai": [
+    [
+     "panic",
+     "YOUR THUMB IS INSIDE A BEAR?! 🚨"
+    ],
+    [
+     "panic",
+     "1. Take it back!"
+    ],
+    [
+     "panic",
+     "2. Offer him a smaller finger!"
+    ]
+   ]
+  },
+  {
+   "who": "GUY",
+   "mood": "bored",
+   "user": "he took the whole blanket",
+   "ai": [
+    [
+     "scream",
+     "HE IS A BEAR! FORGET THE BLANKET! 🚨"
+    ],
+    [
+     "freeze",
+     "You will not need it anymore."
+    ]
+   ]
+  },
+  {
+   "who": "GUY",
+   "final": true,
+   "pause": 0.5,
+   "user": "true. he is very warm. my heating died in october",
+   "ai": [
+    [
+     "flip",
+     "Oh. So he is a heater. With fur."
+    ],
+    [
+     "party",
+     "He sleeps all winter. So can you! 🔥"
+    ],
+    [
+     "list",
+     "1. Set an alarm for March."
+    ],
+    [
+     "chill",
+     "Sleep well, little spoon. Breakfast is in April."
+    ]
+   ]
+  }
+ ],
+ "caption": "he still has my thumb"
+}

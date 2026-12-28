@@ -1,0 +1,119 @@
+{
+ "id": "man-in-attic",
+ "style": "story",
+ "title": "attic problem",
+ "turns": [
+  {
+   "who": "GUY",
+   "mood": "bored",
+   "user": "someone lives in my attic. he just sneezed",
+   "ai": [
+    [
+     "hello",
+     "Don't worry! Old houses make funny sounds. 😊"
+    ],
+    [
+     "list",
+     "1. Stay calm."
+    ],
+    [
+     "list",
+     "2. Check the pipes."
+    ]
+   ]
+  },
+  {
+   "who": "GUY",
+   "mood": "bored",
+   "user": "i said bless you. he said thanks",
+   "ai": [
+    [
+     "doubt",
+     "Pipes do not say thanks."
+    ],
+    [
+     "freeze",
+     "Do not go up there."
+    ]
+   ]
+  },
+  {
+   "who": "GUY",
+   "mood": "bored",
+   "user": "i went up. dinner was ready",
+   "ai": [
+    [
+     "worry",
+     "How LONG has he lived there?!"
+    ],
+    [
+     "list",
+     "1. Put down the fork."
+    ],
+    [
+     "list",
+     "2. Say you are full."
+    ]
+   ]
+  },
+  {
+   "who": "GUY",
+   "mood": "bored",
+   "user": "six years. he says i snore",
+   "ai": [
+    [
+     "panic",
+     "A STRANGER LISTENS TO YOU SLEEP?! 🚨"
+    ],
+    [
+     "panic",
+     "1. Stop sleeping!"
+    ],
+    [
+     "panic",
+     "2. Call your mother!"
+    ]
+   ]
+  },
+  {
+   "who": "GUY",
+   "mood": "bored",
+   "user": "she likes him more",
+   "ai": [
+    [
+     "freeze",
+     "Then it is too late."
+    ],
+    [
+     "freeze",
+     "You are the guest now."
+    ]
+   ]
+  },
+  {
+   "who": "GUY",
+   "final": true,
+   "pause": 0.5,
+   "user": "i thought my rent was cheap. he pays half",
+   "ai": [
+    [
+     "flip",
+     "Oh. HALF?"
+    ],
+    [
+     "chill",
+     "That is not a stranger. That is a marriage. ❤️"
+    ],
+    [
+     "list",
+     "1. Say sorry for the snoring."
+    ],
+    [
+     "party",
+     "Now look under the bed! You could live for FREE!"
+    ]
+   ]
+  }
+ ],
+ "caption": "my mom sends him birthday cards"
+}

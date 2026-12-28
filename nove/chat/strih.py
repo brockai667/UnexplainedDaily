@@ -59,11 +59,20 @@ def emoji(e):
 
 
 def bohato(s):
-    o, k = [], 0
-    for m in EMO.finditer(s):
-        o += [html.escape(s[k:m.start()], False), emoji(m.group())]
-        k = m.end()
-    return "".join(o) + html.escape(s[k:], False)
+    """text -> HTML; emoji sa drzi slova pred nim, aby neostalo same na dalsom riadku"""
+    def cast(w):
+        o, k = [], 0
+        for m in EMO.finditer(w):
+            o += [html.escape(w[k:m.start()], False), emoji(m.group())]
+            k = m.end()
+        return "".join(o) + html.escape(w[k:], False)
+    S = []
+    for w in s.split():
+        if S and EMO.match(w):
+            S[-1].append(cast(w))
+        else:
+            S.append([cast(w)])
+    return " ".join(q[0] if len(q) == 1 else f'<span class="w">{" ".join(q)}</span>' for q in S)
 
 
 def je_slovo(w):

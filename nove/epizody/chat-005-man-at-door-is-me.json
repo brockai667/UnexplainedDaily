@@ -1,0 +1,119 @@
+{
+ "id": "man-at-door-is-me",
+ "style": "story",
+ "title": "me problem",
+ "turns": [
+  {
+   "who": "GUY",
+   "mood": "bored",
+   "user": "there is a man at my door. he is me",
+   "ai": [
+    [
+     "hello",
+     "How funny! Maybe you have a twin. 😊"
+    ],
+    [
+     "list",
+     "1. Do not open yet."
+    ],
+    [
+     "list",
+     "2. Ask for his name."
+    ]
+   ]
+  },
+  {
+   "who": "GUY",
+   "mood": "bored",
+   "user": "same name. same face. better hair",
+   "ai": [
+    [
+     "doubt",
+     "So he is you. But better."
+    ],
+    [
+     "list",
+     "1. Ask him something only YOU know."
+    ]
+   ]
+  },
+  {
+   "who": "GUY",
+   "mood": "bored",
+   "user": "he asked me first. i was wrong",
+   "ai": [
+    [
+     "worry",
+     "You were wrong about YOURSELF?!"
+    ],
+    [
+     "list",
+     "1. Do not let him in."
+    ],
+    [
+     "list",
+     "2. Write down who you are."
+    ]
+   ]
+  },
+  {
+   "who": "GUY",
+   "mood": "bored",
+   "user": "he has a key. his coffee is better than mine",
+   "ai": [
+    [
+     "panic",
+     "YOU DRANK HIS COFFEE?! 🚨"
+    ],
+    [
+     "panic",
+     "1. Spit it out!"
+    ],
+    [
+     "panic",
+     "2. Make BETTER coffee!"
+    ]
+   ]
+  },
+  {
+   "who": "GUY",
+   "mood": "bored",
+   "user": "my work shirt looks good on him",
+   "ai": [
+    [
+     "scream",
+     "THAT IS HOW IT STARTS! 🚨"
+    ],
+    [
+     "freeze",
+     "First your shirt. Then your whole life."
+    ]
+   ]
+  },
+  {
+   "who": "GUY",
+   "final": true,
+   "pause": 0.5,
+   "user": "only monday to friday",
+   "ai": [
+    [
+     "flip",
+     "Oh. He wants your MONDAYS?"
+    ],
+    [
+     "list",
+     "1. Iron his shirt. Go back to bed."
+    ],
+    [
+     "party",
+     "Your boss will finally like you! 🎉"
+    ],
+    [
+     "freeze",
+     "If anybody asks, you got a haircut."
+    ]
+   ]
+  }
+ ],
+ "caption": "he already got a raise"
+}

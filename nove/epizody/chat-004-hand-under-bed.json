@@ -1,0 +1,121 @@
+{
+ "id": "hand-under-bed",
+ "style": "story",
+ "title": "foot problem",
+ "turns": [
+  {
+   "who": "GUY",
+   "mood": "bored",
+   "user": "something under my bed is holding my foot",
+   "ai": [
+    [
+     "hello",
+     "Don't panic! It is probably just the blanket. 😊"
+    ],
+    [
+     "list",
+     "1. Pull your foot back."
+    ],
+    [
+     "list",
+     "2. Look under the bed."
+    ]
+   ]
+  },
+  {
+   "who": "GUY",
+   "mood": "bored",
+   "user": "this blanket has nine fingers",
+   "ai": [
+    [
+     "doubt",
+     "Nine fingers. On ONE hand."
+    ],
+    [
+     "freeze",
+     "Be nice to it. Very nice."
+    ]
+   ]
+  },
+  {
+   "who": "GUY",
+   "mood": "bored",
+   "user": "one finger has a wedding ring",
+   "ai": [
+    [
+     "worry",
+     "Somebody MARRIED that thing?!"
+    ],
+    [
+     "list",
+     "1. Ask about the wife."
+    ],
+    [
+     "list",
+     "2. Pull when it answers."
+    ]
+   ]
+  },
+  {
+   "who": "GUY",
+   "mood": "bored",
+   "user": "it just cracked all nine fingers",
+   "snd": "crunch",
+   "ai": [
+    [
+     "panic",
+     "IT IS GETTING READY! 🚨"
+    ],
+    [
+     "panic",
+     "1. Kick it and run!"
+    ],
+    [
+     "panic",
+     "2. Sell the bed!"
+    ]
+   ]
+  },
+  {
+   "who": "GUY",
+   "mood": "whisper",
+   "user": "now it says: relax",
+   "ai": [
+    [
+     "scream",
+     "DO NOT RELAX! NEVER RELAX AGAIN! 🚨"
+    ],
+    [
+     "freeze",
+     "Okay. Do you have any last words?"
+    ]
+   ]
+  },
+  {
+   "who": "GUY",
+   "mood": "relieved",
+   "final": true,
+   "pause": 0.5,
+   "user": "yes. best massage of my life",
+   "ai": [
+    [
+     "flip",
+     "Oh. A massage? With all NINE fingers?"
+    ],
+    [
+     "party",
+     "Then relax! Four extra fingers, for free! 🎉"
+    ],
+    [
+     "list",
+     "1. Give it the other foot."
+    ],
+    [
+     "chill",
+     "And leave a tip. It has a wife."
+    ]
+   ]
+  }
+ ],
+ "caption": "nine fingers, ten out of ten"
+}
