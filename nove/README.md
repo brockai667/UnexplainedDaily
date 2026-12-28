@@ -15,10 +15,11 @@ Nepovinné v scenári: `titulok` (do 60 znakov), `tags` (3 až 5), `hudba`, `bed
 
 ## Vyskúšať
 - V cloude: napíš názvy do `nove/skuska.txt` a pushni vetvu `sklad`. Video, hárok snímok a kontrola budú v behu ako artefakt, nič sa nezverejní.
-- Na PC len zvuk: `python -X utf8 nove/vyrob.py chat-002-bear-little-spoon --zvuk --out out`
+- Na PC len zvuk: `python -X utf8 nove/vyrob.py chat-009-bear-little-spoon --zvuk --out out`
 
 ## Čo musí spraviť Damián
-- Nič povinné. Hlasy idú aj bez kľúča (edge-tts). Lepšie zahrané hlasy zapne tajomstvo `GEMINI_API_KEY` (uloží ho `zapni.py`), najviac 3 žiadosti na video, zadarmo.
+- Povinné: nový kľúč z Bufferu do tajomstva `BUFFER_TOKEN` v tomto repe. Ten starý je z 26. 6. 2026 a kľúče platia 90 dní. Bez neho nepôjde Instagram.
+- Nepovinné: `zapni.py` uloží `GEMINI_API_KEY` (lepšie zahrané hlasy, najviac 3 žiadosti na video, zadarmo) a priame nahrávanie na YouTube. Bez kľúča hovorí edge-tts.
 - Účty sú v `nove/kanal.json`: YouTube, Instagram, TikTok cez telefón. Mená a popisy účtov na sieťach si prepíš sám.
 
 ## Keď niečo zlyhá

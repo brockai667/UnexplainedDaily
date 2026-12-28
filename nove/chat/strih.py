@@ -101,7 +101,7 @@ def kusky(text, casy):
         if je_slovo(w):
             t = casy[min(k, len(casy) - 1)] if casy else 0
             k += 1
-            if n and (n >= 3 or sum(map(len, cur)) > 15 or re.search(r"[.,!?:]\W*$", cur[-1])):
+            if n and (n >= 3 or sum(map(len, cur)) > 15 or re.search(r"[.,!?:]\W*$", " ".join(cur))):
                 out.append((" ".join(cur), t0))
                 cur, n, t0 = [], 0, None
             n += 1

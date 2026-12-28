@@ -151,7 +151,8 @@ def shape(x, W, text, mood, who="BOT", src="edge", tempo=1.0, st=0.0, part=(0, 1
     kt.append(max(T, kt[-1]+.01)); ks.append(1.0); u = lambda t: np.interp(t, kt, ks); U = lambda t: part[0]+(part[1]-part[0])*u(t)
     # 3. tempo: the curve of the mood, longer accented words, exact total length
     v = np.linspace(part[0], part[1], 41); goal = S/(tempo/np.mean(1/curve(m["sps"], v))); gaps = [m["word"] if m["word"] and i < n-1 and tts.norm(tk[i]) not in SMALL and not re.search(r"[.,!?…:]\W*$", tk[i]) else 0 for i in range(n)]
-    grow = [(1.22 if l else 1)*g for l, g in zip(loud, long)]; goal += sum((g-1)*s*np.mean(1/curve(m["sps"], v))*.8 for g, s in zip(grow, syl) if g > 1.01); spoken = max(.45*goal, goal-sum(gaps))
+    grow = [(1.22 if l else 1)*g for l, g in zip(loud, long)]; grow[0] *= 1.45 if who != "BOT" and tts.norm(tk[0]) in SMALL else 1      # "he" and "it" at the start carry the story and are easily lost
+    goal += sum((g-1)*s*np.mean(1/curve(m["sps"], v))*.8 for g, s in zip(grow, syl) if g > 1.01); spoken = max(.45*goal, goal-sum(gaps))
     w_ = np.arange(0, T+.005, .005); d_ = np.maximum(np.gradient(u(w_), .005)*T, .35); h_ = np.hanning(81); d_ = np.convolve(np.pad(d_, 40, "edge"), h_/h_.sum(), "valid"); even = np.clip(d_/d_.mean(), .6, 1.6)**m["even"]
     def factor(t):
         f = np.interp(t, w_, even)/curve(m["sps"], U(t))
