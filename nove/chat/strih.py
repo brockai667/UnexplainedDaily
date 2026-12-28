@@ -24,6 +24,8 @@ from engine3 import sfx, tts                               # noqa: E402
 
 SR = 48000
 LUFS = -14.6
+AAC = ["-c:a", "aac", "-b:a", "224k", "-ar", str(SR), "-ac", "2"]
+KONIEC_VETY = re.compile(r"[.!?…][\"')]*$")
 EMO = re.compile("(?:[\U0001F1E6-\U0001F1FF]{2}|[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\u203C\u2049]\uFE0F?[\U0001F3FB-\U0001F3FF]?(?:\u200D[\U0001F000-\U0001FAFF\u2600-\u27BF]\uFE0F?)*)")
 KRIK = ("scream", "party", "party0")                       # nalady pisane tucne
 FARBY = [("#173d77", "#8fb6ff"), ("#14532d", "#86d9a4"), ("#4c2182", "#c5a5ff"), ("#7a2e12", "#ffb38f"), ("#0d4f5c", "#7fd8e6"), ("#6d1a3d", "#ff9dc0"), ("#5a4300", "#f0cd6a"), ("#34357f", "#adb0ff")]
@@ -73,6 +75,19 @@ def bohato(s):
         else:
             S.append([cast(w)])
     return " ".join(q[0] if len(q) == 1 else f'<span class="w">{" ".join(q)}</span>' for q in S)
+
+
+def vety(kusy, holy=lambda q: q, html_=bohato):
+    """kusky textu -> HTML, kde veta drzi pokope: ked sa sprava nezmesti do jedneho riadka, lame sa najprv medzi vetami"""
+    V, nova = [], True
+    for q in kusy:
+        s = holy(q)
+        if nova and not (V and not je_slovo(s)):           # emoji za bodkou patri este k predoslej vete
+            V.append([])
+        V[-1].append(html_(q))
+        z = EMO.sub("", s).strip()
+        nova = nova if not z else bool(KONIEC_VETY.search(z)) and not z.endswith("...")
+    return " ".join(f'<span class="v">{" ".join(v)}</span>' for v in V)
 
 
 def je_slovo(w):
@@ -167,7 +182,7 @@ def postav(d, V, g=1.0):
         fx.append((tb, "pop", .3))
         dlha = len(tn["user"]) > 90
         cc = kusky(tn["user"], [zac + w for w in u["words"]]) if dlha else None
-        ub = " ".join(f'<span class="c">{bohato(q[0])}</span>' for q in cc) if dlha else bohato(tn["user"])
+        ub = " ".join(f'<span class="c">{bohato(q[0])}</span>' for q in cc) if dlha else sprava(tn["user"])
         plan.append({"od": round(zac, 3), "do": round(koniec, 3), "kto": tn["who"], "nalada": u["mood"], "text": tn["user"], "ex": k, "c": None, "slova": [round(zac + z, 3) for z in u["words"]]})
         cs, hs, trasie, party = [], [], None, None
         for j, a in enumerate(tn["ai"]):
@@ -193,17 +208,23 @@ def postav(d, V, g=1.0):
             cs += ([q[0]] if m else []) + q
             plan.append({"od": round(t, 3), "do": round(t + v["dur"], 3), "kto": "BOT", "nalada": mood, "text": text, "ex": k, "c": [i0, len(cs)], "slova": [round(t + z, 3) for z in v["words"]]})
             hs.append(f'<div class="l{" n" if m else ""}{" k" if mood in KRIK else ""}">' + (f'<b class="c">{m[1].replace("-", "•")}</b>' if m else "")
-                      + " ".join(f'<span class="c">{bohato(z[0])}</span>' for z in w) + "</div>")
+                      + vety(w, lambda z: z[0], lambda z: f'<span class="c">{bohato(z[0])}</span>') + "</div>")
             zvysok = pauza(mood, dalsia) * g
             t += v["dur"] + zvysok
         po = po or final
+        bodky[-1][1] = min(bodky[-1][1], cs[0] - .035)     # bodky zmiznu skor, ako sa ukaze prve slovo
         if k == len(turns) - 1:
             t += .4
         ex.append({"t0": round(st, 3), "tb": round(tb, 3), "t1": round(t, 3), "c": cs, "d": [[round(a, 3), round(b, 3)] for a, b in bodky if b - a > .12],
                    "u": [round(z[1] - .06, 3) for z in cc] if dlha else None, "party": party and round(party, 3), "shake": trasie and round(trasie, 3)})
         body.append(f'<div class="ex{" long" if dlha else ""}" id="e{k}"><div class="bub big">{ub}</div>'
-                    + f'<div class="bub sm">{bohato(skrat(tn["user"]))}</div><div class="ai">{"".join(hs)}</div><div class="dots"><s></s><s></s><s></s></div></div>')
+                    + f'<div class="bub sm">{sprava(skrat(tn["user"]))}</div><div class="ai">{"".join(hs)}</div><div class="dots"><s></s><s></s><s></s></div></div>')
     return {"dur": round(t, 3), "ex": ex}, "".join(body), hlas, fx, mus, plan
+
+
+def sprava(s):
+    """text bubliny -> HTML s vetami pokope"""
+    return vety(re.split(r"(?<=[.!?…])\s+", s.strip()))
 
 
 def skrat(s, n=64):
@@ -343,14 +364,17 @@ def zmiesaj(tl, hlas, fx, mus, podklad, hudba, out, stem):
     zapis(raw, y * .6)
     lu, _ = zmeraj(raw)
     zisk, strop = LUFS - lu, -3.0
-    for _ in range(4):                                     # hlasitost a spicka sa merat musia na hotovom zvuku, obmedzovac jedno aj druhe posunie
+    aac = Path(str(out) + ".m4a")
+    for _ in range(6):                                     # hlasitost a spicka sa meraju na stlacenom zvuku, aky pojde do videa: AAC spicky dviha aj o 1.6 dB
         af = f"volume={zisk:.2f}dB,aresample=192000,alimiter=limit={10 ** (strop / 20):.4f}:attack=3:release=60:level=false,aresample={SR}"
         subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(raw), "-af", af, "-ar", str(SR), "-ac", "2", str(out)], check=True)
-        lu, tp = zmeraj(out)
-        if abs(lu - LUFS) < .35 and tp <= -2.4:
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(out), *AAC, str(aac)], check=True)
+        lu, tp = zmeraj(aac)
+        if abs(lu - LUFS) < .35 and tp <= -2:
             break
         zisk += LUFS - lu
-        if tp > -2.4:
-            strop -= tp + 2.6
+        if tp > -2:
+            strop -= tp + 2.3
     raw.unlink()
+    aac.unlink()
     return lu, tp

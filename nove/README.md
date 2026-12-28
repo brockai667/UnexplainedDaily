@@ -7,10 +7,11 @@ Každý deň sa vyrobia najviac 2 nové videá, kým ich v zásobe nečaká 7. P
 
 ## Pridať scenár
 1. Napíš ho na PC podľa `SPOLOCNE-chat.md` do `D:/Praca/praca/nove-formaty/ai-chat-reels/scripts3/pribehy/`. Ideál je 120 až 145 slov, teda 42 až 54 sekúnd.
-2. `python -X utf8 nove/chat/_sync.py --scenare` ho skopíruje sem s ďalším číslom. Prinesie aj nový motor, emoji a hotové zahrané hlasy.
-3. Commit a push. Nepovinné v scenári: `titulok` (do 60 znakov), `tags` (3 až 5), `hudba`, `bed` (`horror` alebo `sneaky`). Inak sa doplnia samy.
+2. `python -X utf8 nove/chat/_sync.py --scenare` ho prenesie sem a očísluje. Prinesie aj nový hlasový motor, emoji a hotové zahrané hlasy.
+3. Vyskúšaj ho na vetve `sklad` (nižšie). Do `main` ho spoj, až keď prejde kontrolou, inak by každý deň zbytočne zaberal miesto vo výrobe.
 
-Farba bubliny, podklad a hudba sa striedajú podľa čísla, preto nemeň poradie už hotových dielov.
+Poradie určuje zoznam `pribehy/poradie.json` (najlepší prvý), zvyšok ide podľa abecedy. Čo už vyšlo alebo leží v zásobe, má číslo navždy.
+Nepovinné v scenári: `titulok` (do 60 znakov), `tags` (3 až 5), `hudba`, `bed` (`horror` alebo `sneaky`). Inak sa doplnia samy.
 
 ## Vyskúšať
 - V cloude: napíš názvy do `nove/skuska.txt` a pushni vetvu `sklad`. Video, hárok snímok a kontrola budú v behu ako artefakt, nič sa nezverejní.

@@ -101,7 +101,7 @@ def vyrob(slug, out, len_zvuk=False, zabery=False):
         krok(f"zvuk {lu} LUFS, spicka {tp} dB")
         return []
 
-    v = {"PISMO": (TU / "chat" / "pismo" / "Roboto.ttf").as_uri(), "FARBA": farba, "CISLA": cisla, "TELO": telo, "TITUL": strih.bohato(d["title"]) if len(d["title"]) <= 30 else "", "OBAL": strih.bohato(d["turns"][0]["user"]), "OS": json.dumps(tl)}
+    v = {"PISMO": (TU / "chat" / "pismo" / "Roboto.ttf").as_uri(), "FARBA": farba, "CISLA": cisla, "TELO": telo, "TITUL": strih.bohato(d["title"]) if len(d["title"]) <= 30 else "", "OBAL": strih.sprava(d["turns"][0]["user"]), "OS": json.dumps(tl)}
     stranka = praca / "stranka.html"
     stranka.write_text(re.sub(r"\{\{(\w+)\}\}", lambda m: v[m[1]], (TU / "chat" / "stranka.html").read_text(encoding="utf-8")), encoding="utf-8")
     idx, uniq, sprava = kresli.rozvrh(stranka, tl["dur"], out / f"{slug}.jpg")

@@ -4,6 +4,7 @@
 html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
 body{position:relative;color:#fff;font:400 60px/1.33 Rob,"Noto Color Emoji",sans-serif}
 .w{white-space:nowrap}
+.v{display:inline-block;max-width:100%;text-wrap:balance}
 #tit{position:absolute;left:0;width:1010px;top:246px;text-align:center;font-size:40px;line-height:48px;color:#8e8e96;letter-spacing:.01em}
 i{display:inline-block;width:1.14em;height:1.14em;vertical-align:-.22em;background:center/contain no-repeat;margin:0 .05em}
 /* bezpecna plocha pre text: x 60 az 950 (vpravo tlacidla appky), y 230 az 1540 (dole popis) */
@@ -46,7 +47,8 @@ function apply(t){const S=state(t);EX.forEach((X,i)=>{const on=S.e===i;X.el.styl
   X.cs.forEach((c,j)=>{const o=S.c?S.c[j]:0;c.style.opacity=o;const y=r((1-o)*14,1);if(X.no.has(j))c.style.transform=`translateY(${y}px)`;else{c.style.position='relative';c.style.top=y+'px'}})});
  $('w').style.transform=`translate(${S.x||0}px,${S.y||0}px) scale(${S.z||1})`}
 function fit(el,od,po,ok){for(let z=od;z>=po;z-=2){el.style.fontSize=z+'px';if(ok())return z}return po}
-function uz(b){const R=document.createRange();R.selectNodeContents(b);const q=[...R.getClientRects()].filter(a=>a.width);const c=getComputedStyle(b);b.style.width=Math.ceil(Math.max(...q.map(a=>a.right))-Math.min(...q.map(a=>a.left))+parseFloat(c.paddingLeft)+parseFloat(c.paddingRight)+1)+'px'}
+function rez(b){const o=[],W=document.createTreeWalker(b,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);for(let n;n=W.nextNode();){if(n.nodeType==1){if(n.tagName=='I')o.push(...n.getClientRects());continue}const R=document.createRange();R.selectNodeContents(n);o.push(...R.getClientRects())}return o.filter(a=>a.width>2)}
+function uz(b){const q=rez(b),c=getComputedStyle(b);b.style.width=Math.ceil(Math.max(...q.map(a=>a.right))-Math.min(...q.map(a=>a.left))+parseFloat(c.paddingLeft)+parseFloat(c.paddingRight)+1)+'px'}
 window.ready=(async()=>{await document.fonts.load('400 60px Rob');await document.fonts.load('700 60px Rob');await document.fonts.ready;
  const im=[...document.querySelectorAll('i')].map(i=>i.style.backgroundImage.slice(5,-2)),bad=[];await Promise.all([...new Set(im)].map(s=>new Promise(k=>{const m=new Image();m.onload=()=>m.decode().then(k,k);m.onerror=()=>{bad.push(s);k()};m.src=s})));
  const rep={over:[],bad,ai:[],big:[],box:[]};
@@ -62,7 +64,7 @@ window.ready=(async()=>{await document.fonts.load('400 60px Rob');await document
   X.no=new Set(X.cs.map((c,j)=>c.tagName=='B'?j:-1));
   rep.box.push(X.cs.map(c=>[...c.getClientRects()].filter(a=>a.width>2).map(a=>[a.left,a.top,a.right,a.bottom].map(Math.round))));
   X.el.style.display='none'});
- const cb=document.querySelector('#cover .bub');$('cover').style.display='block';const riad=()=>{const R=document.createRange();R.selectNodeContents(cb);return new Set([...R.getClientRects()].filter(a=>a.width>40).map(a=>Math.round(a.bottom/40))).size};rep.cover=fit(cb,150,84,()=>cb.offsetHeight<=1000&&cb.scrollWidth<=961&&riad()<=4);uz(cb);document.querySelector('#cover .dots').style.top=(900+cb.offsetHeight/2+56)+'px';$('cover').style.display='none';
+ const cb=document.querySelector('#cover .bub');$('cover').style.display='block';const riad=()=>new Set(rez(cb).filter(a=>a.width>40).map(a=>Math.round(a.bottom/40))).size;rep.cover=fit(cb,150,84,()=>cb.offsetHeight<=1000&&cb.scrollWidth<=961&&riad()<=4);uz(cb);document.querySelector('#cover .dots').style.top=(900+cb.offsetHeight/2+56)+'px';$('cover').style.display='none';
  return rep})();
 window.cover=()=>{$('w').style.display='none';$('cover').style.display='block'};
 window.signatures=(n,f)=>Array.from({length:n},(_,i)=>JSON.stringify(state(i/f)));

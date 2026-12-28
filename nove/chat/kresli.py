@@ -6,6 +6,8 @@ import os
 import subprocess
 from pathlib import Path
 
+from strih import AAC
+
 W, H, FPS = 1080, 1920, 30
 
 
@@ -90,7 +92,7 @@ def zakoduj(idx, kam, wav, out, vlakna=0):
            "-vf", "scale=in_range=full:out_range=tv:in_color_matrix=bt601:out_color_matrix=bt709,format=yuv420p",
            "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-maxrate", "17M", "-bufsize", "24M", "-profile:v", "high", "-g", "30", "-threads", str(vlakna),
            "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
-           "-c:a", "aac", "-b:a", "224k", "-ar", "48000", "-ac", "2", "-t", f"{len(idx) / FPS:.4f}", "-movflags", "+faststart", str(out)]
+           *AAC, "-t", f"{len(idx) / FPS:.4f}", "-movflags", "+faststart", str(out)]
     pr = subprocess.Popen(cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
     cur, data = -1, b""
     try:

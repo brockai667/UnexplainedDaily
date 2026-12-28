@@ -4,27 +4,28 @@ Free, no key, no GPU, no speech recognition: edge-tts (voice + word times) -> Pr
     v = moods.say("BOT", "panic", "GET OUT of the kitchen!")        -> {"x": 48 kHz mono, "dur": s, "words": [start of every word], "mood", "who", "rate", "text"}
     moods.table(V) / moods.check(V)                                  -> measured table / list of problems
 The better human voice (Gemini Algenib) and the roaring ending (Puck) are used when voice_batch.py has put them into the store before; otherwise edge-tts speaks them too."""
-import asyncio, hashlib, json, os, re, subprocess, wave
+import asyncio, hashlib, json, os, re, subprocess, threading, wave
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import numpy as np
 from . import tts
-SR = tts.SR; D = tts.CACHE/"tts"
+SR = tts.SR; D = tts.CACHE/"tts"; WORK = threading.BoundedSemaphore(3)          # never more than 3 lines are shaped at once, however many reels run
 # voice, its natural median pitch (Hz), natural tempo (syllables a second without pauses)
 EDGE = {"BOT": ("en-US-AvaMultilingualNeural", 184, 4.9), "GUY": ("en-US-AndrewNeural", 103, 5.8), "GARY": ("en-US-SteffanNeural", 125, 5.0), "LINDA": ("en-US-MichelleNeural", 190, 4.8)}
 # sps = syllables a second (curve from the start to the end of the line), hz = median pitch, st = pitch curve (semitones), wide = melody (semitones, 10th-90th percentile), db = level of the voiced part, vol = loudness curve (dB),
-# eff = vocal effort (-1 soft .. 1 shouting: spectral tilt), air = share of whisper, gap = longest silence inside, word = silence put between words, size = mouth (above 1 = smile, smaller), keep = how much of the natural falling melody stays
-def M(sps, hz, st, wide, db, eff=(0,), gap=.10, word=0, size=1.0, air=(0,), vol=(0,), keep=1.0, drive=0): return dict(sps=sps, hz=hz, st=st, wide=wide, db=db, eff=eff, gap=gap, word=word, size=size, air=air, vol=vol, keep=keep, drive=drive)
+# eff = vocal effort (-1 soft .. 1 shouting: spectral tilt), air = share of whisper, gap = longest silence inside, word = silence put between words, size = mouth (above 1 = smile, smaller), keep = how much of the natural falling melody stays, even = how much of the natural hurrying and dragging is evened out (more than .5 sounds like a robot)
+def M(sps, hz, st, wide, db, eff=(0,), gap=.10, word=0, size=1.0, air=(0,), vol=(0,), keep=1.0, drive=0, even=.2): return dict(sps=sps, hz=hz, st=st, wide=wide, db=db, eff=eff, gap=gap, word=word, size=size, air=air, vol=vol, keep=keep, drive=drive, even=even)
 MOOD = {
  "hello":  M((4.7, 5.4, 4.8), 218, (0, .5, 0), 12, -14.4, (.2,), .12, size=1.04, keep=.9),
  "calm":   M((4.4, 4.9, 4.4), 204, (0,), 10, -15.2, (0,), .13, size=1.02),
  "list":   M((5.8, 5.9, 6.0), 212, (.3, 0, -.6), 8, -14.8, (.2,), .05),
  "doubt":  M((3.9, 3.5, 3.1), 166, (-.8, -1, 1.8), 8, -16.4, (-.35,), .16, .075, .985, keep=.6),
- "worry":  M((5.3, 5.9, 6.5), 240, (-.5, .2, 1), 11, -14.0, (.35, .5), .06, keep=.7),
- "panic":  M((6.0, 7.2, 8.6), 288, (-2.2, 0, 2.8), 11, -13.0, (.6, .9), .03, size=1.02, vol=(-1, 0, 1), keep=.6, drive=1.1),
+ "worry":  M((5.0, 5.9, 6.8), 240, (-.5, .2, 1), 11, -14.0, (.35, .5), .06, keep=.7, even=.35),
+ "panic":  M((5.3, 7.4, 9.8), 288, (-2.5, 0, 3.2), 11, -13.0, (.6, .9), .03, size=1.02, vol=(-1, 0, 1), keep=.5, drive=1.1, even=.5),
  "scream": M((6.0, 5.4, 4.4), 360, (-.5, .5, 1), 10, -12.2, (1,), .04, size=1.03, keep=.6, drive=2),
  "freeze": M((3.4, 3.0, 2.7), 144, (.5, 0, -1), 5, -18.6, (-.9,), .22, .045, .98, (.35,)),
  "flip":   M((1.8, 3.7, 6.0, 6.8), 222, (-5, -1.2, 2, 3), 11, -13.8, (-.9, -.2, .4, .6), .34, size=1.02, air=(.25, 0, 0, 0), vol=(-5.5, -2, 0, .8), keep=.6),
- "chill":  M((4.6, 4.0, 3.5), 190, (.8, .4, -1.2), 12, -15.4, (-.2,), .2),
+ "chill":  M((3.9, 3.4, 2.9), 186, (.8, .4, -1.2), 12, -15.6, (-.2,), .22),
  "party0": M((3.4, 2.4), 264, (-3, 1.5, 0), 10, -12.2, (.9,), .06, size=.97, keep=.3, drive=1.8),
  "party":  M((6.0, 6.5, 5.4), 288, (0, .4, 1), 12, -12.2, (.8,), .06, size=.97, keep=.7, drive=1.7),
  "report": M((5.4, 5.4, 5.4), 184, (0,), 4, -15.6, (-.1,), .12, keep=.6),
@@ -93,7 +94,7 @@ def fetch(jobs):
     if todo: asyncio.run(every())
 def base(j):
     """-> (samples, [(start, end) of every spoken word])"""
-    fetch([j]); f = D/f"edge_{sha(*j)}.mp3"; x = tts.load(f); B = json.loads(f.with_suffix(".json").read_text(encoding="utf-8")); T = j[3].lower(); pos = 0; at = {}; own = []; k = -1; e = np.sqrt(np.convolve(x**2, np.ones(480)/480, "same")); lag = float(np.clip(np.argmax(e > e.max()*.03)/SR-B[0][0], 0, .11))      # the sound starts later than the word times say, by 0 to 110 ms (each voice differently)
+    import parselmouth; f = D/f"edge_{sha(*j)}.mp3"; fetch([j]) if not f.exists() else None; x = parselmouth.Sound(str(f)).resample(SR, 30).values[0].astype(float); B = json.loads(f.with_suffix(".json").read_text(encoding="utf-8")); T = j[3].lower(); pos = 0; at = {}; own = []; k = -1; e = np.sqrt(np.convolve(x**2, np.ones(480)/480, "same")); lag = float(np.clip(np.argmax(e > e.max()*.03)/SR-B[0][0], 0, .11))      # the sound starts later than the word times say, by 0 to 110 ms (each voice differently)
     for w in re.finditer(r"\S+", j[3]):                  # which spoken word does every letter belong to
         k += bool(tts.norm(w.group())); own.append((w.start(), w.end(), k))
     for a, b, w in B:
@@ -151,12 +152,12 @@ def shape(x, W, text, mood, who="BOT", src="edge", tempo=1.0, st=0.0, part=(0, 1
     # 3. tempo: the curve of the mood, longer accented words, exact total length
     v = np.linspace(part[0], part[1], 41); goal = S/(tempo/np.mean(1/curve(m["sps"], v))); gaps = [m["word"] if m["word"] and i < n-1 and tts.norm(tk[i]) not in SMALL and not re.search(r"[.,!?…:]\W*$", tk[i]) else 0 for i in range(n)]
     grow = [(1.22 if l else 1)*g for l, g in zip(loud, long)]; goal += sum((g-1)*s*np.mean(1/curve(m["sps"], v))*.8 for g, s in zip(grow, syl) if g > 1.01); spoken = max(.45*goal, goal-sum(gaps))
-    w_ = np.arange(0, T+.005, .005); d_ = np.maximum(np.gradient(u(w_), .005)*T, .35); h_ = np.hanning(81); d_ = np.convolve(np.pad(d_, 40, "edge"), h_/h_.sum(), "valid"); even = np.clip(d_/d_.mean(), .6, 1.6)**.2
+    w_ = np.arange(0, T+.005, .005); d_ = np.maximum(np.gradient(u(w_), .005)*T, .35); h_ = np.hanning(81); d_ = np.convolve(np.pad(d_, 40, "edge"), h_/h_.sum(), "valid"); even = np.clip(d_/d_.mean(), .6, 1.6)**m["even"]
     def factor(t):
         f = np.interp(t, w_, even)/curve(m["sps"], U(t))
         for (p, r), g in zip(B, grow): f = f*(1+(g-1)*((t >= p) & (t <= r)))
         return f
-    g = np.linspace(0, T, 400); c = spoken/(np.mean(factor(g))*T); far = float(c*np.mean(factor(g))); fac = lambda t: np.clip(c*factor(t), .42, 3.6)
+    g = np.linspace(0, T, 400); c = spoken/(np.mean(factor(g))*T); far = float(c*np.mean(factor(g))); cap = {"panic": 10.5, "list": 9.2}.get(mood, 8.2); fac = lambda t: np.maximum(np.clip(c*factor(t), .42, 3.6), np.interp(t, w_, d_)*S/T/cap)          # nobody understands more than about 8 syllables a second
     # 4. pitch: median and melody of the mood, its curve, accents
     def accent(t):
         r_ = np.zeros(len(t))
@@ -196,7 +197,8 @@ def plan(lines):
         mood = known(mood, who); run = run+1 if (who, mood) == prev else 0; prev = (who, mood); n = tts.syllables(prepare(text)[0]); t, s, part = 1.0, 0.0, (0, 1)
         if mood in ROW: a, b = ROW[mood]; t, s = a[run % len(a)], b[run % len(b)]
         if who != "BOT" and mood in ("bored", "proud", "detail"): t *= float(np.clip((len(tokens(text))/7)**.33, .8, 1.22))      # he pours a long message out in one breath and drops a short one slowly
-        if mood == "scream": t *= float(np.clip((n/7)**.45, .55, 1))          # a short shout is a long shout
+        if mood in ("hello", "calm", "worry") and n <= 4: t *= .86          # two or three words need time to be understood
+        if mood == "scream": t *= float(np.clip((n/7)**.3, .68, 1))          # a short shout is a long shout
         if mood == "party" and run == 0 and n <= 5: mood, t, s = "party0", 1.0, 0.0
         if mood == "flip":                               # one curve over all flip lines in a row
             g = [j for j in range(len(lines)) if known(lines[j][1], lines[j][0]) == "flip" and lines[j][0] == who and all(known(l[1], l[0]) == "flip" for l in lines[min(i, j):max(i, j)+1])]; k = [max(1, tts.syllables(prepare(lines[j][2])[0])) for j in g]; p = np.cumsum([0]+k)/sum(k); part = (float(p[g.index(i)]), float(p[g.index(i)+1]))
@@ -208,12 +210,19 @@ def plan(lines):
     return [tuple(q) for q in out]
 def job(who, mood, tempo, st, part, text, fix=1.0):
     """which edge-tts request comes closest to the wanted line, so that Praat has little left to bend"""
-    voice, own, speed = EDGE.get(who, EDGE["GUY"]); m = MOOD[mood]; v = np.linspace(*part, 41); want = tempo/float(np.mean(1/curve(m["sps"], v))); rate = int(round(np.clip((want*(1+m["word"]*want*.4)/speed*fix-1)*100, -45, 90)/5)*5); hz = m["hz"]*2**((float(np.mean(curve(m["st"], v)))+st)/12)/m["size"]; hz = min(hz, own*1.62); return voice, rate, int(round(np.clip(hz-own, -.28*own, .62*own)/4)*4), excited(prepare(text)[0], mood if who == "BOT" else "")
+    voice, own, speed = EDGE.get(who, EDGE["GUY"]); m = MOOD[mood]; v = np.linspace(*part, 41); said = prepare(text)[0]; W = tokens(said); n = sum(max(1, tts.syllables(w)) for w in W); goal = n*float(np.mean(1/curve(m["sps"], v)))/tempo; goal = max(.45*goal, goal-m["word"]*.6*(len(W)-1))
+    have = (.14+1.13*n/speed+.115*len(re.findall(r"[.,!?:;\u2026]+(?=\s)", said)))          # how long the voice needs by itself (fitted on 52 lines)
+    rate = int(round(np.clip(((have/goal*fix)**1.06-1)*100, -45, 90)/5)*5); hz = m["hz"]*2**((float(np.mean(curve(m["st"], v)))+st)/12)/m["size"]; hz = min(hz, own*1.62); return voice, rate, int(round(np.clip(hz-own, -.28*own, .62*own)/4)*4), excited(said, mood if who == "BOT" else "")
+def side(f, *lists):
+    """f over the lines, 3 at once"""
+    def one(q):
+        with WORK: return f(*q)
+    with ThreadPoolExecutor(3) as ex: return list(ex.map(one, zip(*lists)))
 def act(lines, P):
     """lines + their plan -> spoken by edge-tts; lines that came out at the wrong speed are asked for once more, all together"""
-    J = [job(l[0], *p, l[2]) for l, p in zip(lines, P)]; fetch(J); V = [shape(*base(j), l[2], p[0], l[0], "edge", *p[1:]) for j, l, p in zip(J, lines, P)]
-    K = {i: job(lines[i][0], *P[i], lines[i][2], 1/v["far"]) for i, v in enumerate(V) if not .78 < v["far"] < 1.28}; K = {i: j for i, j in K.items() if j != J[i]}; fetch(list(K.values()))
-    for i, j in K.items(): V[i] = shape(*base(j), lines[i][2], P[i][0], lines[i][0], "edge", *P[i][1:])
+    J = [job(l[0], *p, l[2]) for l, p in zip(lines, P)]; fetch(J); go = lambda j, l, p: shape(*base(j), l[2], p[0], l[0], "edge", *p[1:]); V = side(go, J, lines, P)
+    K = {i: job(lines[i][0], *P[i], lines[i][2], 1/v["far"]) for i, v in enumerate(V) if not .72 < v["far"] < 1.38}; K = {i: j for i, j in K.items() if j != J[i]}; fetch(list(K.values()))
+    for i, v in zip(K, side(go, K.values(), [lines[i] for i in K], [P[i] for i in K])): V[i] = v
     return V
 def say(who, mood, text, tempo=1.0, st=0.0, part=(0, 1)):
     """one line alone"""
@@ -221,8 +230,9 @@ def say(who, mood, text, tempo=1.0, st=0.0, part=(0, 1)):
 def perform(lines, voice="tempo", human="store"):
     """lines [(who, mood, text)] in order -> (list like tts.speak, share of words with a known time, where the voices come from). voice "flat" = the old low calm AI; human "edge" = never use the Gemini store"""
     P = plan(lines); V = [None]*len(lines); src = {}; G = {} if human == "edge" else stored(lines); todo = []
+    for i, v in zip(G, side(lambda i: shape(*G[i], lines[i][2], P[i][0], lines[i][0], "gemini", *P[i][1:], GEMINI_HZ.get(lines[i][0], 1.0)), G)): V[i] = v; src[lines[i][0]] = "gemini"
     for i, (l, p) in enumerate(zip(lines, P)):
-        if i in G: V[i] = shape(*G[i], l[2], p[0], l[0], "gemini", p[1], p[2], p[3], GEMINI_HZ.get(l[0], 1.0)); src[l[0]] = "gemini"
+        if i in G: continue
         elif not (voice == "flat" and l[0] == "BOT" and p[0] not in ("party", "party0")): todo.append(i); src.setdefault(l[0], "edge")
     for i, v in zip(todo, act([lines[i] for i in todo], [P[i] for i in todo])): V[i] = v
     if voice == "flat":
