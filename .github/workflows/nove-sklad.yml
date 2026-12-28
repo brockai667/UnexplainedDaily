@@ -1,0 +1,97 @@
+# Doplna zasobu hotovych videi (Release 'zasoba'), z ktorej kazdy den vydava nove-video.yml. Bez PC, zadarmo.
+# Vetva 'sklad' = skuska: vyrobi epizody z nove/skuska.txt a ulozi ich ako artefakt, do zasoby nic neprida.
+name: Nova zasoba
+
+on:
+  schedule:
+    - cron: "53 11 * * *"        # GitHub meska 5 az 11 hodin; ked je zasoba plna, beh nic nerobi
+  push:
+    branches: [sklad]
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "Vyrobit prave tuto epizodu (prazdne = podla zasoby)"
+        type: string
+        default: ""
+      ciel:
+        description: "Kolko hotovych videi ma cakat"
+        type: string
+        default: "7"
+
+permissions:
+  contents: write                # nahratie do Release 'zasoba'
+
+concurrency:
+  group: nova-zasoba-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      slugy: ${{ steps.p.outputs.slugy }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: nove
+      - id: p
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONIOENCODING: utf-8
+          SLUG: ${{ github.event.inputs.slug }}
+          CIEL: ${{ github.event.inputs.ciel || '7' }}
+        run: |
+          if [ "$GITHUB_REF_NAME" = "sklad" ]; then
+            echo "slugy=$(python3 -c "import json;print(json.dumps(open('nove/skuska.txt').read().split()))")" >> "$GITHUB_OUTPUT"
+          else
+            python3 nove/sklad.py plan --ciel "$CIEL" --max 2 ${SLUG:+--slug "$SLUG"}
+          fi
+
+  vyroba:
+    needs: plan
+    if: needs.plan.outputs.slugy != '[]' && needs.plan.outputs.slugy != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        slug: ${{ fromJSON(needs.plan.outputs.slugy) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: nove
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Nastroje
+        run: |
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          pip install -q -r nove/requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Vyroba a kontrola
+        env:
+          PYTHONIOENCODING: utf-8
+          ZABERY: ${{ github.ref_name == 'sklad' && '--zabery' || '' }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}     # nepovinne: lepsie zahrane hlasy; bez neho hovori edge-tts
+        run: python -u nove/vyrob.py "${{ matrix.slug }}" --out out ${ZABERY}
+
+      - name: Do zasoby
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PYTHONIOENCODING: utf-8
+        run: |
+          if [ "$GITHUB_REF_NAME" = "sklad" ]; then NASUCHO=--nasucho; fi
+          python nove/sklad.py pridaj "${{ matrix.slug }}" out $NASUCHO
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.slug }}
+          path: out/
+          retention-days: 14
+          if-no-files-found: warn

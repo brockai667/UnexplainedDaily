@@ -1,0 +1,25 @@
+{
+ "id": "chat-001-tiger-door",
+ "style": "story",
+ "title": "Gary's First Night at the Zoo",
+ "caption": "gary was employee of the month",
+ "tags": ["#funny", "#darkhumor", "#storytime", "#tiger"],
+ "turns": [
+  {"who": "GARY", "mood": "bored", "user": "gary here. new night guard in zoo. one door is open",
+   "ai": [["hello", "Hi Gary! 👋"], ["calm", "Doors in a zoo should always be closed."], ["list", "1. Close the door."], ["list", "2. Read the sign on it."]]},
+  {"who": "GARY", "mood": "bored", "user": "sign say tiger. i am already inside. it was raining",
+   "ai": [["panic", "Gary, leave now! 🚨"], ["list", "1. Do not run."], ["list", "2. Do not turn your back."]]},
+  {"who": "GARY", "mood": "proud", "user": "no tiger here. only very big cat", "snd": "growl",
+   "ai": [["freeze", "GARY. THAT IS THE TIGER. 🐅"], ["worry", "Do NOT pet it."]]},
+  {"who": "GARY", "mood": "relieved", "user": "he is soft",
+   "ai": [["scream", "STOP PETTING THE TIGER! 🚨"], ["worry", "1. Take your hand back."], ["doubt", "2. Count your fingers."]]},
+  {"who": "GARY", "mood": "proud", "user": "seven. but i was never good at math",
+   "ai": [["panic", "GARY! Climb onto something high!"]]},
+  {"who": "GARY", "mood": "bored", "user": "ok i climb on him",
+   "ai": [["scream", "NOT ON HIM, GARY! 🚨🚨"], ["freeze", "Gary?"]]},
+  {"who": "LINDA", "mood": "report", "pause": 2.6, "snd0": "burp", "user": "Hello, this is Linda from the zoo. We found this phone inside the tiger. It is still warm.",
+   "ai": [["report", "Hello Linda. Gary met a very big cat."], ["report", "He described it as soft."]]},
+  {"who": "LINDA", "final": true, "mood": "report", "user": "ok. can i have his vacation days 😎", "say": "Okay. Can I have his vacation days?",
+   "ai": [["flip", "Oh."], ["party", "GARY IS INSIDE A TIGER. HIS VACATION DAYS ARE NOT! 🐅"], ["party", "PACK YOUR BIKINI, LINDA! 👙"], ["party", "THE TIGER GOT GARY, AND YOU GET HAWAII! 🌴🔥"]]}
+ ]
+}

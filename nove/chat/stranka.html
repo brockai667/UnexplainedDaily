@@ -1,0 +1,67 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Rob;src:url("{{PISMO}}");font-weight:100 900}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+body{position:relative;color:#fff;font:400 60px/1.33 Rob,"Noto Color Emoji",sans-serif}
+i{display:inline-block;width:1.14em;height:1.14em;vertical-align:-.22em;background:center/contain no-repeat;margin:0 .05em}
+/* bezpecna plocha pre text: x 60 az 950 (vpravo tlacidla appky), y 230 az 1540 (dole popis) */
+#w{position:absolute;inset:0;transform-origin:505px 800px}
+.ex{position:absolute;inset:0;display:none}
+.bub{position:absolute;background:{{FARBA}};width:max-content;text-wrap:balance}
+.big{left:505px;top:820px;max-width:860px;line-height:1.25;padding:44px 60px 48px;border-radius:66px}
+.long .big{width:860px;text-wrap:pretty}
+.sm{right:150px;max-width:730px;font-size:50px;line-height:1.28;padding:26px 44px 30px;border-radius:50px}
+.ai{position:absolute;left:70px;width:850px}
+.l{margin-bottom:.46em;text-wrap:pretty}
+.l.k{font-weight:700}
+.l.n{padding-left:1.35em;position:relative;margin-bottom:.24em}
+.l.n b{position:absolute;left:.12em;font-weight:700;color:{{CISLA}}}
+.l.n+.l:not(.n){margin-top:.5em}
+.c{opacity:0}
+.dots{position:absolute;left:70px;height:78px;width:142px;border-radius:39px;background:#1d1d20;display:none}
+.dots s{position:absolute;top:29px;width:20px;height:20px;border-radius:50%;background:#c9c9cf}
+.dots s:nth-child(1){left:28px}.dots s:nth-child(2){left:61px}.dots s:nth-child(3){left:94px}
+#cover{position:absolute;inset:0;display:none}
+#cover .bub{left:540px;top:900px;transform:translate(-50%,-50%);max-width:960px;line-height:1.2;padding:70px 78px 78px;border-radius:96px;font-weight:500}
+#cover .dots{display:block;transform-origin:0 0;transform:scale(1.5);left:60px}
+#cover .dots s:nth-child(2){opacity:.7}#cover .dots s:nth-child(3){opacity:.4}
+</style></head><body><div id="w">{{TELO}}</div><div id="cover"><div class="bub">{{OBAL}}</div><div class="dots"><s></s><s></s><s></s></div></div>
+<script>
+const TL={{OS}},$=i=>document.getElementById(i),cl=x=>Math.max(0,Math.min(1,x)),r=(x,k=1000)=>Math.round(x*k)/k,ez=x=>1-Math.pow(1-x,3);
+const EX=TL.ex.map((e,i)=>{const el=$('e'+i),q=s=>el.querySelector(s);return {...e,el,big:q('.big'),sm:q('.sm'),ai:q('.ai'),dt:q('.dots'),ds:[...q('.dots').children],cs:[...el.querySelectorAll('.ai .c')],us:[...el.querySelectorAll('.big .c')]}});
+const BEAT=TL.beat||60/126,HORE=250,DOLE=1500,STRED=820;
+function state(t){t+=1e-6;let e=-1;for(let i=0;i<EX.length;i++)if(t>=EX[i].t0&&t<EX[i].t1)e=i;if(e<0)return {};const X=EX[e],B=t<X.tb;
+ let z=1,x=0,y=0;
+ if(X.party&&t>=X.party){const p=(t-X.party)/BEAT,f=p-Math.floor(p),h=Math.pow(1-f,3);z=1+.02*h+Math.min(.02,.003*(t-X.party));x=Math.sin(t*71)*2*h;y=Math.cos(t*63)*4*h}
+ if(X.shake&&t>=X.shake&&t<X.shake+.55){const a=1-(t-X.shake)/.55;x=Math.sin(t*78)*11*a;y=Math.cos(t*63)*10*a}
+ let d=0;for(const [a,b] of X.d)if(t>=a&&t<b)d=[0,1,2].map(j=>r(.35+.65*Math.pow(Math.max(0,Math.sin(((t-a)/.62-j*.17)*Math.PI*2)),1),12));
+ const k=e==0?1:ez(cl((t-X.t0)/.17));
+ return {e,B,o:r(k,20),v:r(70*(1-k),4),s:B?r(1+.035*(t-X.t0)/(X.tb-X.t0),500):0,k:B?0:r(ez(cl((t-X.tb)/.2)),40),d,u:B&&X.u?X.u.map(a=>r(cl((t-a)/.1),8)):0,c:B?0:X.c.map(a=>r(cl((t-a)/.1),8)),z:r(z,600),x:r(x,2),y:r(y,2)}}
+function apply(t){const S=state(t);EX.forEach((X,i)=>{const on=S.e===i;X.el.style.display=on?'block':'none';if(!on)return;
+  X.big.style.display=S.B?'block':'none';X.big.style.opacity=S.o;X.big.style.transform=`translate(-50%,-50%) translateY(${S.v}px) scale(${S.s})`;if(S.u)X.us.forEach((c,j)=>c.style.opacity=S.u[j]);
+  X.sm.style.display=S.B?'none':'block';X.sm.style.opacity=.4+.6*S.k;X.sm.style.transform=`translate(${(1-S.k)*X.dx}px,${(1-S.k)*X.dy}px) scale(${1+.3*(1-S.k)})`;
+  X.dt.style.display=S.d?'block':'none';if(S.d)X.ds.forEach((s,j)=>{s.style.opacity=S.d[j];s.style.transform=`translateY(${-8*(S.d[j]-.35)}px)`});
+  X.cs.forEach((c,j)=>{const o=S.c?S.c[j]:0;c.style.opacity=o;c.style.position='relative';c.style.top=X.no.has(j)?'':`${r((1-o)*14,1)}px`})});
+ $('w').style.transform=`translate(${S.x||0}px,${S.y||0}px) scale(${S.z||1})`}
+function fit(el,od,po,ok){for(let z=od;z>=po;z-=2){el.style.fontSize=z+'px';if(ok())return z}return po}
+function uz(b){const R=document.createRange();R.selectNodeContents(b);const q=[...R.getClientRects()].filter(a=>a.width);const c=getComputedStyle(b);b.style.width=Math.ceil(Math.max(...q.map(a=>a.right))-Math.min(...q.map(a=>a.left))+parseFloat(c.paddingLeft)+parseFloat(c.paddingRight)+1)+'px'}
+window.ready=(async()=>{await document.fonts.load('400 60px Rob');await document.fonts.load('700 60px Rob');await document.fonts.ready;
+ const im=[...document.querySelectorAll('i')].map(i=>i.style.backgroundImage.slice(5,-2)),bad=[];await Promise.all([...new Set(im)].map(s=>new Promise(k=>{const m=new Image();m.onload=()=>m.decode().then(k,k);m.onerror=()=>{bad.push(s);k()};m.src=s})));
+ const rep={over:[],bad,ai:[],big:[],box:[]};
+ EX.forEach((X,i)=>{X.el.style.display='block';const L=X.el.classList.contains('long');
+  X.big.style.display='block';const riadky=()=>X.big.offsetHeight-92;
+  rep.big.push(L?fit(X.big,64,48,()=>X.big.offsetHeight<=900):fit(X.big,X.big.textContent.length<=26?92:80,60,()=>X.big.offsetHeight<=640&&X.big.scrollWidth<=861));if(!L)uz(X.big);
+  if(X.big.scrollWidth>X.big.offsetWidth+1||X.big.offsetHeight>1100)rep.over.push(i);
+  X.sm.style.display='block';uz(X.sm);
+  const vys=()=>X.sm.offsetHeight+64+X.ai.offsetHeight,z=fit(X.ai,64,44,()=>vys()<=DOLE-HORE&&X.ai.scrollWidth<=851);rep.ai.push(z);
+  const h=vys();if(h>DOLE-HORE||X.ai.scrollWidth>851)rep.over.push(i);
+  const top=Math.max(HORE,Math.min(STRED+40-h/2,560));X.sm.style.top=top+'px';const at=top+X.sm.offsetHeight+64;X.ai.style.top=at+'px';X.dt.style.top=(at-2)+'px';
+  const s=X.sm.getBoundingClientRect();X.dx=505-(s.left+s.width/2);X.dy=STRED-(s.top+s.height/2);
+  X.no=new Set(X.cs.map((c,j)=>c.tagName=='B'?j:-1));
+  rep.box.push(X.cs.map(c=>{const q=[...c.getClientRects()];return [Math.min(...q.map(a=>a.left)),Math.min(...q.map(a=>a.top)),Math.max(...q.map(a=>a.right)),Math.max(...q.map(a=>a.bottom))].map(Math.round)}));
+  X.el.style.display='none'});
+ const cb=document.querySelector('#cover .bub');$('cover').style.display='block';rep.cover=fit(cb,150,84,()=>cb.offsetHeight<=1050&&cb.scrollWidth<=961);uz(cb);document.querySelector('#cover .dots').style.top=(900+cb.offsetHeight/2+56)+'px';$('cover').style.display='none';
+ return rep})();
+window.cover=()=>{$('w').style.display='none';$('cover').style.display='block'};
+window.signatures=(n,f)=>Array.from({length:n},(_,i)=>JSON.stringify(state(i/f)));
+</script></body></html>

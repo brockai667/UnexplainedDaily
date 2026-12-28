@@ -1,0 +1,7 @@
+# edge-tts bez pevnej verzie: ked Microsoft nieco zmeni, pomoze najnovsia
+edge-tts>=7.2
+numpy>=2,<3
+scipy>=1.14
+praat-parselmouth>=0.4.5
+playwright>=1.49
+pillow>=11
