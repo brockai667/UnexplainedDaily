@@ -38,7 +38,7 @@ MOOD = {
  "detail":   M((3.4, 3.1, 2.8), 142, (0, 0, -.8), 7, -14.8, (0,), .24, .07)}
 OLD = {"alarm": "panic", "guy": "bored", "guy_smug": "proud", "gary": "bored", "linda": "report", "hype": "hello", "help": "calm", "sus": "doubt", "wait": "freeze", "clue": "worry"}      # moods of the older reels
 FLAT = {"hello": "calm", "list": "calm", "doubt": "worry", "panic": "alarm", "freeze": "worry", "flip": "calm", "chill": "calm"}      # the old low and calm voice, for comparison
-ROW = {"list": ((1, 1.12, .96, 1.1), (0, 1.5, -1, .8)), "panic": ((.92, 1.1, .9, 1.12), (0, 1.2, 2, 2.8)), "worry": ((1, 1.14, 1, 1.14), (0, 1, .5, 1.5)), "hello": ((1, .86, 1.04, .9), (0, -1.5, 1, -1)), "calm": ((1, 1.14, .97), (0, 1, -1)), "doubt": ((1, .86, .98), (0, -1.2, .5)),
+ROW = {"list": ((1, 1.12, .96, 1.1), (0, 1.5, -1, .8)), "panic": ((.92, 1.12, .94, 1.14), (0, 2.2, 1.1, 3)), "worry": ((1, 1.14, 1, 1.14), (0, 1, .5, 1.5)), "hello": ((1, .86, 1.04, .9), (0, -1.5, 1, -1)), "calm": ((1, 1.14, .97), (0, 1, -1)), "doubt": ((1, .86, .98), (0, -1.2, .5)),
        "freeze": ((1, .86, 1), (0, -1, -.5)), "report": ((1, 1.14, .98, 1.15), (0, -.6, .6, 0)), "party": ((1, 1.1, .95), (0, 1.2, .5)), "chill": ((1, 1.15, .95), (0, 1.2, -.8)), "scream": ((1, .9), (0, 1.5))}      # several lines of the same mood in a row: tempo x, semitones +
 SMALL = set("a an the of to in on at is it's its i my your his her he she and or do does you we they this that there was be are am i'm not".split())
 ACRONYM = set("AI TV USB DNA ID GPS CEO HR UFO VIP DJ PIN ATM SUV PDF OK FAQ USA UK EU DIY CCTV".split())
@@ -111,15 +111,27 @@ def fill(at, n, end):
             a = out[k-1][1] if k else 0.0; j = next((q for q in range(k+1, n) if at.get(q)), None); b = at[j][0] if j is not None else end; m = (j if j is not None else n)-k; out[k] = (a, a+max(.02, (b-a)/m))
     return out
 
+def trim(x, B):
+    """a word is as long as its voice: a heard time that runs over a silence is cut to its loudest part"""
+    e = np.sqrt(np.convolve(x**2, np.ones(960)/960, "same")); on = e > e.max()*.05; out = []
+    for p, r in B:
+        a, b = int(max(0, p)*SR), int(r*SR); k = np.where(on[a:b])[0]
+        if b-a < .25*SR or len(k) < 960: out.append((p, r)); continue
+        q = max(np.split(k, np.where(np.diff(k) > .12*SR)[0]+1), key=lambda z: float((e[a+z]**2).sum())); out.append((max(p, (a+q[0])/SR-.02), min(r, (a+q[-1])/SR+.05)))
+    return out
+def odd(t, text):
+    """heard times nobody can speak: three words in a row faster than 14 syllables a second"""
+    s = [max(1, tts.syllables(w)) for w in tokens(prepare(text)[0])]; return len(s) == len(t) and any(sum(s[k:k+3]) > 14*max(.01, t[k+2][1]-t[k][0]) for k in range(len(t)-2))
+
 # ---------- shaping ----------
 def bend(x, u, factor, target, k, keep, lo, hi, accent):
     """Praat overlap-add. u(t) = place in the line 0..1, factor(t) = how many times longer, target(u) = wanted pitch in Hz, k = melody x -> (samples, old time -> new time)"""
-    import parselmouth; from parselmouth.praat import call
+    import parselmouth; from parselmouth.praat import call          # above hi*.62 the pitch rises only half as fast: an accent at the end of a shout must not squeak
     man = call(parselmouth.Sound(x, SR), "To Manipulation", .008, lo, hi); pt = call(man, "Extract pitch tier"); n = call(pt, "Get number of points"); T = len(x)/SR
     if n > 6:
         t = np.array([call(pt, "Get time from index", i+1) for i in range(n)]); st = 12*np.log2(np.array([call(pt, "Get value at index", i+1) for i in range(n)])); med = np.median(st); st = np.clip(st, med-9, med+10); uu = u(t)
         if len(t) > 12 and np.ptp(uu) > .3: p = np.polyfit(uu, st, 1); st = st-(1-keep)*p[0]*(uu-uu.mean())
-        aim = target(uu); new = aim*2**(k(st-np.median(st))/12); w = factor(t); mid = lambda z: z[np.argsort(z)][np.searchsorted(np.cumsum(w[np.argsort(z)]), w.sum()/2)]; new = np.clip(new*np.clip(mid(aim)/mid(new), .8, 1.25)*2**(accent(t)/12), 62, 620); q = call("Create PitchTier", "p", 0, T)
+        aim = target(uu); new = aim*2**(k(st-np.median(st))/12); w = factor(t); mid = lambda z: z[np.argsort(z)][np.searchsorted(np.cumsum(w[np.argsort(z)]), w.sum()/2)]; new = np.clip(new*np.clip(mid(aim)/mid(new), .8, 1.25)*2**(accent(t)/12), 62, 620); z = hi*.62; new = np.where(new > z, z*(new/z)**.5, new); q = call("Create PitchTier", "p", 0, T)
         for a, b in zip(t, new): call(q, "Add point", float(a), float(b))
         call([q, man], "Replace pitch tier")
     g = np.linspace(0, T, max(8, int(T/.02))); fac = factor(g); d = call("Create DurationTier", "d", 0, T)
@@ -135,14 +147,12 @@ def throat(x, eff, air, seed=3):
     y = np.fft.irfft(Y, N, axis=1)*w; o = np.zeros(len(P)); s = np.zeros(len(P))
     for i in range(F): o[i*H:i*H+N] += y[i]; s[i*H:i*H+N] += w*w
     return (o/np.maximum(s, 1e-3))[N:N+len(x)]
-def pitch(y, lo, hi):
-    """median pitch of the voiced part, 0 = none"""
-    import parselmouth; q = parselmouth.Sound(y, SR).to_pitch_ac(time_step=.01, pitch_floor=lo, pitch_ceiling=hi+40).selected_array["frequency"]; return float(np.median(q[q > 0])) if (q > 0).sum() > 5 else 0.0
 def level(y): k = np.abs(y); return 20*np.log10(np.sqrt(np.mean(y[k > k.max()*.05]**2))+1e-9)
 def ff(y, af): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-af", af, "-f", "f32le", "-"], input=y.astype(np.float32).tobytes(), capture_output=True, check=True).stdout, np.float32).astype(float)
 def shape(x, W, text, mood, who="BOT", src="edge", tempo=1.0, st=0.0, part=(0, 1), hz=1.0):
     """raw line -> acted line. W = [(start, end)] of every spoken word in x, tempo and st = planned contrast, part = which piece of the mood's curve this line takes (a flip can run over two lines)"""
     m = MOOD[mood]; said, loud, long = prepare(text); tk = tokens(said); n = len(tk); syl = np.array([max(1, tts.syllables(w)) for w in tk], float); S = syl.sum()
+    W = trim(x, W) if src == "gemini" else W
     # 1. cut to the voice (a soft h at the start and a soft s at the end stay), shorten silences
     e = np.sqrt(np.convolve(x**2, np.ones(480)/480, "same")); q = np.where(e > e.max()*.018)[0]; a, b = max(0, q[0]-int(.03*SR)), min(len(x), q[-1]+int(.045*SR)); y, new = tts.tighten(x[a:b], m["gap"]); B = [(new(max(0, p-a/SR)), new(max(0, r-a/SR))) for p, r in W]
     # 2. mouth size: played faster = smaller mouth, the pitch comes back below
@@ -154,8 +164,8 @@ def shape(x, W, text, mood, who="BOT", src="edge", tempo=1.0, st=0.0, part=(0, 1
     kt.append(max(T, kt[-1]+.01)); ks.append(1.0); u = lambda t: np.interp(t, kt, ks); U = lambda t: part[0]+(part[1]-part[0])*u(t)
     # 3. tempo: the curve of the mood, longer accented words, exact total length
     v = np.linspace(part[0], part[1], 41); goal = S/(tempo/np.mean(1/curve(m["sps"], v))); gaps = [m["word"] if m["word"] and i < n-1 and tts.norm(tk[i]) not in SMALL and not re.search(r"[.,!?…:]\W*$", tk[i]) else 0 for i in range(n)]
-    grow = [(1.22 if l else 1)*g for l, g in zip(loud, long)]; grow[0] *= 1.45 if who != "BOT" and tts.norm(tk[0]) in SMALL else 1; grow[-1] *= 1.35 if mood == "panic" and n > 2 else 1      # "he" and "it" at the start carry the story and are easily lost; so does the last word of a panic
-    goal += sum((g-1)*s*np.mean(1/curve(m["sps"], v))*.8 for g, s in zip(grow, syl) if g > 1.01); spoken = max(.45*goal, goal-sum(gaps))
+    grow = [(1.22 if l else 1)*g for l, g in zip(loud, long)]; grow[0] *= 1.45 if who != "BOT" and tts.norm(tk[0]) in SMALL else 1      # "he" and "it" at the start carry the story and are easily lost
+    goal += sum((g-1)*s*np.mean(1/curve(m["sps"], v))*.8 for g, s in zip(grow, syl) if g > 1.01); spoken = max(.45*goal, goal-sum(gaps)); grow[-1] *= 1.25 if mood == "panic" and n > 2 else 1      # the last word of a panic must arrive, the rest pays for it
     w_ = np.arange(0, T+.005, .005); d_ = np.maximum(np.gradient(u(w_), .005)*T, .35); h_ = np.hanning(81); d_ = np.convolve(np.pad(d_, 40, "edge"), h_/h_.sum(), "valid"); even = np.clip(d_/d_.mean(), .6, 1.6)**m["even"]
     def factor(t):
         f = np.interp(t, w_, even)/curve(m["sps"], U(t))
@@ -171,13 +181,7 @@ def shape(x, W, text, mood, who="BOT", src="edge", tempo=1.0, st=0.0, part=(0, 1
         return r_
     top = 380 if who not in ("BOT", "LINDA") else 640; low = 60 if who not in ("BOT", "LINDA") else 95; wide = [None]
     def melody(d): have = np.percentile(d, 90)-np.percentile(d, 10); return d*float(np.clip(m["wide"]/max(have, 1.0), .55, 1.45))
-    aim = lambda c: lambda uu: c*hz*m["hz"]*2**((curve(m["st"], part[0]+(part[1]-part[0])*uu)+st)/12); raw = y; y, mp = bend(raw, u, fac, aim(1), melody, m["keep"], low, top, accent)
-    if src == "gemini" and max(m["air"]) < .5:           # a creaky man sometimes comes out at a wrong pitch: measure it, bend it once more, keep the better one
-        want = float(np.median(aim(1)(np.linspace(0, 1, 21)))); off = lambda z: np.log2(max(40, pitch(z, low, top))/want); o = off(y)
-        if abs(o) > .11:
-            y2, mp2 = bend(raw, u, fac, aim(float(np.clip(2**-o, .62, 1.6))), melody, m["keep"], low, top, accent)
-            if abs(off(y2)) < abs(o)-.09: y, mp = y2, mp2
-    B = [(mp(p), mp(r)) for p, r in B]
+    y, mp = bend(y, u, fac, lambda uu: hz*m["hz"]*2**((curve(m["st"], part[0]+(part[1]-part[0])*uu)+st)/12), melody, m["keep"], low, top, accent); B = [(mp(p), mp(r)) for p, r in B]
     # 5. small silences between words
     if any(gaps):
         o, C, add, last = [], [], 0.0, 0
@@ -278,6 +282,16 @@ def opened(W, lines):
         m = re.match(r"\W*(\w+?)(n't|'\w+)\W*$", w.strip().replace("\u2019", "'").lower()); p = m and (m[1], SHORT.get(m[2]))
         out += [(a, (a+b)/2, p[0]), ((a+b)/2, b, p[1])] if p in pairs else [(a, b, w)]
     return out
+def spread(y, text):
+    """word times without speech recognition: the longest silences are the ends of sentences, inside a sentence the words lie by syllables"""
+    tk = tokens(prepare(text)[0]); s = np.array([max(1, tts.syllables(w)) for w in tk], float); e = np.sqrt(np.convolve(y**2, np.ones(960)/960, "same")); k = np.where(e > e.max()*.05)[0]; gap = np.diff(k); ends = [i+1 for i, w in enumerate(tk[:-1]) if re.search(r"[.,!?…:]\W*$", w)]
+    cut = sorted(np.argsort(gap)[::-1][:len(ends)]) if ends else []; cut = cut if all(gap[c] > .18*SR for c in cut) else []; out = []
+    for run, a, b in zip(np.split(k, [c+1 for c in cut]), [0]+(ends if cut else []), (ends if cut else [])+[len(tk)]): c = np.concatenate([[0], np.cumsum(s[a:b])])/s[a:b].sum(); t = (run[0]+c*(run[-1]-run[0]))/SR; out += [(float(p), float(q)) for p, q in zip(t, t[1:])]
+    return out
+def alone(y, l):
+    """word times of one line heard by itself; when they are impossible too, spread()"""
+    q = D/f"alone_{sha(*l)}.wav"; put(q, y); W = opened(tts.hear(q), [l]); A, hit, _, _ = tts.align([l], W, y); t = trim(y, fill({k: W[hit[k]][:2] for k in range(len(A)) if k in hit}, len(A), len(y)/SR)); q.unlink(missing_ok=True); Path(str(q)+".words.json").unlink(missing_ok=True)
+    return spread(y, l[2]) if len(hit) < .7*len(A) or odd(t, l[2]) else [(float(a), float(b)) for a, b in t]
 def store(lines, wav, only=None):
     """cut one spoken take into lines and keep every line that is complete and spoken by the right voice -> list of the lines that are not good"""
     W = opened(tts.hear(wav), lines); x = tts.load(wav); A, hit, _, _ = tts.align(lines, W, x); cuts, lost = tts.borders(lines, W, x); f = [whose(x[int(a*SR):int(b*SR)]) for a, b in zip(cuts, cuts[1:])]; man = [v for v, l in zip(f, lines) if l[0] in ("GUY", "GARY") and v]; mid = float(np.median(man)) if man else 0; bad = []
@@ -287,7 +301,9 @@ def store(lines, wav, only=None):
         swapped = l[0] in ("GUY", "GARY") and l[1] != "whisper" and f[i] > max(210, 1.6*mid) or l[0] == "BOT" and mid and f[i] and f[i] < 1.35*mid
         if heard < .6 and len(ks) > 2 and not swapped and i not in lost: put(q, y); near = {tts.norm(w[2]) for w in opened(tts.hear(q), [l])}; heard = max(heard, sum(A[k][-1] in near for k in ks)/len(ks)); q.unlink(missing_ok=True); Path(str(q)+".words.json").unlink(missing_ok=True)      # listen to that line alone
         if i in lost or heard < .5 and len(ks) > 2 and not re.search(r"(\w)\1\1", l[2]) or swapped: bad.append(l); continue
-        put(p, y); at = {n: (max(0, W[hit[k]][0]-a), W[hit[k]][1]-a) for n, k in enumerate(ks) if k in hit}; p.with_suffix(".json").write_text(json.dumps(fill(at, len(ks), b-a)))
+        put(p, y); at = {n: (max(0, W[hit[k]][0]-a), W[hit[k]][1]-a) for n, k in enumerate(ks) if k in hit}; t = fill(at, len(ks), b-a)
+        if odd(t, l[2]): t = alone(y, l)
+        p.with_suffix(".json").write_text(json.dumps(t))
     return bad
 def ask(stories, tries=1, words=420):
     """several stories in as few free Gemini requests as possible: all missing human lines + the party lines, at most 2 speakers and about `words` words in one request, a story is never cut in two -> lines that are still missing"""
@@ -323,7 +339,8 @@ def check(V, R=None):
     """problems a listener would notice -> [text]; empty = good"""
     R = R or [measure(v) for v in V]; bad = []; ai = [r for v, r in zip(V, R) if v["who"] == "BOT"]
     for a, b, p, q in zip(V, V[1:], R, R[1:]):
-        if abs(q["sps"]/p["sps"]-1) < .08 and (not p["hz"] or not q["hz"] or abs(12*np.log2(q["hz"]/p["hz"])) < 1.5) and abs(q["db"]-p["db"]) < 2: bad.append(f"too similar: '{a['text'][:30]}' / '{b['text'][:30]}'")
+        near = (.05, 1.0) if (a["who"], a["mood"]) == (b["who"], b["mood"]) else (.08, 1.5)          # two commands in a row may be closer to each other than two different moods
+        if abs(q["sps"]/p["sps"]-1) < near[0] and (not p["hz"] or not q["hz"] or abs(12*np.log2(q["hz"]/p["hz"])) < near[1]) and abs(q["db"]-p["db"]) < 2: bad.append(f"too similar: '{a['text'][:30]}' / '{b['text'][:30]}'")
     for v, r in zip(V, R):
         if r["sps"] > 9.6: bad.append(f"too fast ({r['sps']}): '{v['text'][:40]}'")
     if len(ai) > 5 and max(r["sps"] for r in ai)/min(r["sps"] for r in ai) < 1.8: bad.append("the AI hardly changes its tempo")
