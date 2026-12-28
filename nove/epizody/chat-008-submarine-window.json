@@ -1,4 +1,5 @@
 {"id": "submarine-window", "style": "story", "title": "submarine problem",
+ "titulok": "It Was Hot in the Submarine, So I Opened a Window", "tags": ["#funny", "#storytime", "#submarine", "#firstday"],
  "turns": [
   {"who": "GUY", "mood": "bored", "user": "first day on a submarine. it was hot. i opened a window",
    "ai": [["hello", "Congrats on your new job! 😊"],

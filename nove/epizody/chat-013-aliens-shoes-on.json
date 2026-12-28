@@ -1,4 +1,5 @@
 {"id": "aliens-shoes-on", "style": "story", "title": "guest problem",
+ "titulok": "Three Aliens Are on My Sofa With Their Shoes On", "tags": ["#funny", "#storytime", "#aliens", "#ufo"],
  "turns": [
   {"who": "GUY", "mood": "bored", "user": "three aliens are on my sofa. with their shoes on",
    "ai": [["hello", "Wow! This is a big day for humans! 👽"],
@@ -19,7 +20,7 @@
    "ai": [["flip", "Oh. YELLOW bricks? How heavy?"],
           ["party", "THAT IS GOLD! BACK ON THE TABLE!"],
           ["chill", "Now feed them the oven. And the car."]]},
-  {"who": "GUY", "mood": "bored", "pause": 0.4, "beat": 0.8, "user": "so that is why the plumber kissed me",
+  {"who": "GUY", "mood": "bored", "pause": 0.4, "beat": 0.8, "user": "i gave the bricks to the plumber",
    "ai": [["scream", "MARRY HIM!"]]}
  ],
  "caption": "they still have their shoes on"}

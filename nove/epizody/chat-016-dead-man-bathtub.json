@@ -1,4 +1,5 @@
 {"id": "dead-man-bathtub", "style": "story", "title": "shower problem",
+ "titulok": "There Is a Stranger in My Bathtub and I Have Work", "tags": ["#funny", "#storytime", "#shower", "#taxes"],
  "turns": [
   {"who": "GUY", "mood": "bored", "user": "there is a dead man in my bathtub. can i shower",
    "ai": [["calm", "I am so sorry. Please do NOT shower."],
@@ -8,7 +9,7 @@
    "ai": [["doubt", "You want to shower NEXT to him?"],
           ["list", "1. Go to work dirty."],
           ["doubt", "And WHO is he?"]]},
-  {"who": "GUY", "mood": "bored", "user": "no idea. nice suit. he looks happier than me",
+  {"who": "GUY", "mood": "bored", "user": "no idea. nice suit. he is smiling",
    "ai": [["worry", "Why does he look HAPPY?!"],
           ["list", "1. Do not smile back."],
           ["list", "2. Leave the bathroom."]]},
@@ -20,7 +21,7 @@
    "ai": [["scream", "HE IS NOT A SHELF! 🚨"],
           ["freeze", "He was a person. Somebody will miss him."]]},
   {"who": "GUY", "final": true, "pause": 0.5, "user": "he is from the tax office",
-   "ai": [["flip", "Oh. Then nobody will miss him."],
+   "ai": [["flip", "Oh. Then he IS a shelf."],
           ["party", "CONGRATULATIONS! YOU ARE TAX FREE! 🎉"],
           ["list", "1. Shower again. Take the folder with you."],
           ["chill", "What folder? What man?"]]}

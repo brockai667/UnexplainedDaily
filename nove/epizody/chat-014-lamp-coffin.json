@@ -1,4 +1,5 @@
 {"id": "lamp-coffin", "style": "story", "title": "delivery problem",
+ "titulok": "I Ordered a Lamp. They Sent a Coffin With My Name.", "tags": ["#funny", "#storytime", "#delivery", "#onlineshopping"],
  "turns": [
   {"who": "GUY", "mood": "bored", "user": "i ordered a lamp. they sent me a coffin",
    "ai": [["hello", "Oh, what a silly mistake! ⚰️"],

@@ -1,4 +1,5 @@
 {"id": "one-more-door", "style": "story", "title": "door problem",
+ "titulok": "My Apartment Has One More Door Than Yesterday", "tags": ["#funny", "#storytime", "#apartment", "#parking"],
  "turns": [
   {"who": "GUY", "mood": "bored", "user": "my apartment has one more door than yesterday",
    "ai": [["hello", "Ooh, strange! Doors do not grow at night. 🚪"],

@@ -1,4 +1,5 @@
 {"id": "wrong-house", "style": "story", "title": "house problem",
+ "titulok": "I Destroyed the Wrong House. He's Still in the Shower.", "tags": ["#funny", "#storytime", "#fail", "#construction"],
  "turns": [
   {"who": "GUY", "mood": "bored", "user": "i think i destroyed the wrong house", "snd": "boom",
    "ai": [["hello", "Don't worry, everybody makes small mistakes! 😊"],

@@ -1,4 +1,5 @@
 {"id": "wrong-door-court", "style": "story", "title": "court problem",
+ "titulok": "I Took the Wrong Door. Now They Call Me Your Honor.", "tags": ["#funny", "#storytime", "#judge", "#court"],
  "turns": [
   {"who": "GUY", "mood": "bored", "user": "i took the wrong door. now i'm the judge",
    "ai": [["hello", "Haha, good one, your honor! 😊"],

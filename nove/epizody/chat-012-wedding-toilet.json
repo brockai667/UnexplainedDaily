@@ -1,4 +1,5 @@
 {"id": "wedding-toilet", "style": "story", "title": "wedding problem",
+ "titulok": "I Only Needed the Toilet. I Stopped a Wedding.", "tags": ["#funny", "#storytime", "#wedding", "#awkward"],
  "turns": [
   {"who": "GUY", "mood": "bored", "user": "i stopped a wedding. i only needed the toilet",
    "ai": [["hello", "Oops! 😅 Weddings are very long."],

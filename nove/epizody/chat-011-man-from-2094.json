@@ -1,4 +1,5 @@
 {"id": "man-from-2094", "style": "story", "title": "tuesday problem",
+ "titulok": "A Man From 2094 Told Me Not to Cross the Street", "tags": ["#funny", "#storytime", "#timetravel", "#future"],
  "turns": [
   {"who": "GUY", "mood": "bored", "user": "a man from 2094 is using my shower", "say": "a man from twenty ninety-four is using my shower",
    "ai": [["hello", "Amazing! A visitor from the future! 👋"],
@@ -15,7 +16,7 @@
    "ai": [["scream", "YOU WILL NEED YOUR SHOES! 🚨"],
           ["panic", "1. Put on a helmet!"],
           ["panic", "2. Cancel Tuesday!"]]},
-  {"who": "GUY", "final": true, "pause": 0.5, "user": "he says tuesday is how i meet my wife",
+  {"who": "GUY", "final": true, "pause": 0.5, "user": "he says on tuesday i meet my wife",
    "ai": [["flip", "Oh. Your FUTURE WIFE?"],
           ["party", "SHOES ON! HELMET OFF! CROSS THAT STREET!"],
           ["chill", "Do not look left. Do not look right. Look for HER."]]},

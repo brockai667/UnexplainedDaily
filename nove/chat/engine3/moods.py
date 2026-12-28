@@ -206,7 +206,7 @@ def plan(lines):
     speed = lambda q: q[1]/float(np.mean(1/curve(MOOD[q[0]]["sps"], np.linspace(*q[3], 41))))
     for a, b in zip(out, out[1:]):
         r = speed(b)/speed(a)
-        if abs(np.log(r)) < .115 and b[0] != "flip": b[1] *= (1.13 if r >= 1 else .885)/r
+        if abs(np.log(r)) < .115 and b[0] != "flip": k = 1.21 if a[0] == b[0] else 1.13; b[1] *= (k if r >= 1 else 1/k)/r
     return [tuple(q) for q in out]
 def job(who, mood, tempo, st, part, text, fix=1.0):
     """which edge-tts request comes closest to the wanted line, so that Praat has little left to bend"""
@@ -280,17 +280,16 @@ def store(lines, wav, only=None):
         put(p, y); at = {n: (max(0, W[hit[k]][0]-a), W[hit[k]][1]-a) for n, k in enumerate(ks) if k in hit}; p.with_suffix(".json").write_text(json.dumps(fill(at, len(ks), b-a)))
     return bad
 def ask(stories, tries=1, words=420):
-    """several stories in as few free Gemini requests as possible: all missing human lines + the party lines, at most 2 speakers and about `words` words in one request -> lines that are still missing"""
+    """several stories in as few free Gemini requests as possible: all missing human lines + the party lines, at most 2 speakers and about `words` words in one request, a story is never cut in two -> lines that are still missing"""
+    home = {tuple(l[:3]): i for i, s in reversed(list(enumerate(stories))) for l in s}
     todo = list(dict.fromkeys((l[0], l[1], l[2]) for s in stories for l in s if wanted(l) and not slot(*l).exists()))
     for take in range(tries):
         if not todo: break
         who = list(dict.fromkeys(l[0] for l in todo)); men = [w for w in who if w != "BOT"]; left = []; pairs = [[men[0], "BOT"]]+[[w] for w in men[1:]] if men else [["BOT"]]
         for p in pairs:
-            g = [l for l in todo if l[0] in p]; part = []; n = 0; packs = []
-            for l in g:
-                if n+len(l[2].split()) > words: packs.append(part); part, n = [], 0
-                part.append(l); n += len(l[2].split())
-            for q in packs+[part]:
+            g = [l for l in todo if l[0] in p]; size = lambda q: sum(len(l[2].split()) for l in q); k = max(1, -(-size(g)//words)); packs = [[] for _ in range(k)]; c = 0
+            for h in sorted({home[l] for l in g}): q = [l for l in g if home[l] == h]; packs[min(k-1, int((c+size(q)/2)*k/max(1, size(g))))] += q; c += size(q)
+            for q in packs:
                 if q: L = [(w, style(w, m), t) for w, m, t in q]; bad = store(q, tts.request(L, take)); left += bad
         todo = left
     return todo

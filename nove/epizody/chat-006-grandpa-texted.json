@@ -1,4 +1,5 @@
 {"id": "grandpa-texted", "style": "story", "title": "grandpa problem",
+ "titulok": "My Grandpa Died in June. Today He Texted Me.", "tags": ["#funny", "#storytime", "#grandpa", "#ghost"],
  "turns": [
   {"who": "GUY", "mood": "bored", "user": "my grandpa died in june. he just texted me",
    "ai": [["calm", "I am so sorry. That must be a scam."],

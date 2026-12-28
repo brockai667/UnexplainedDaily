@@ -1,4 +1,5 @@
 {"id": "bank-line", "style": "story", "title": "bank problem",
+ "titulok": "I Told the Bank Robber to Wait in Line", "tags": ["#funny", "#storytime", "#bank", "#customerservice"],
  "turns": [
   {"who": "GUY", "mood": "bored", "user": "everybody in the bank is on the floor. am i next",
    "ai": [["hello", "Ooh, maybe it's a yoga class! 😊"],

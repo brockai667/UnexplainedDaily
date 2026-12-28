@@ -1,4 +1,5 @@
 {"id": "hand-under-bed", "style": "story", "title": "foot problem",
+ "titulok": "Something Under My Bed Won't Let Go of My Foot", "tags": ["#funny", "#storytime", "#horrorcomedy", "#monster"],
  "turns": [
   {"who": "GUY", "mood": "bored", "user": "something under my bed is holding my foot",
    "ai": [["hello", "Don't panic! It is probably just the blanket. 😊"],

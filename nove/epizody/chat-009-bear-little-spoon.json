@@ -1,4 +1,5 @@
 {"id": "bear-little-spoon", "style": "story", "title": "bear problem",
+ "titulok": "There Is a Bear in My Bed and He Took the Blanket", "tags": ["#funny", "#storytime", "#bear", "#winter"],
  "turns": [
   {"who": "GUY", "mood": "bored", "user": "a bear is sleeping in my bed. which side do i take",
    "ai": [["hello", "The other side of the door! 🐻"],
@@ -22,6 +23,6 @@
    "ai": [["flip", "Oh. So he is a heater. With fur."],
           ["party", "He sleeps all winter. So can you! 🔥"],
           ["list", "1. Set an alarm for March."],
-          ["chill", "Sleep well, little spoon. Breakfast is in April."]]}
+          ["chill", "Sleep well, little breakfast."]]}
  ],
  "caption": "he still has my thumb"}

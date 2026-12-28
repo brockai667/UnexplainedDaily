@@ -1,4 +1,5 @@
 {"id": "man-at-door-is-me", "style": "story", "title": "me problem",
+ "titulok": "The Man at My Door Is Me, but With Better Hair", "tags": ["#funny", "#storytime", "#doppelganger", "#monday"],
  "turns": [
   {"who": "GUY", "mood": "bored", "user": "there is a man at my door. he is me",
    "ai": [["hello", "How funny! Maybe you have a twin. 😊"],
