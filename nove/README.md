@@ -24,5 +24,5 @@ Nepovinné v scenári: `titulok` (do 60 znakov), `tags` (3 až 5), `hudba`, `bed
 
 ## Keď niečo zlyhá
 - Video neprejde kontrolou (`nove/chat/kontrola.py`): do zásoby nejde, beh je červený a napíše prečo. Na ďalší deň sa skúsi znova. Keď padá stále, uprav scenár alebo daj jeho názov do `vyradene` v `nove/stav.json`.
-- Inštalácia na serveri zamrzne: po limite sa zabije a skúsi znova, spolu trikrát. Hlas neodpovedá: skúša sa znova, potom zaskočí iný. Gemini zlyhá alebo je vyčerpané: hovorí edge-tts.
+- Inštalácia na serveri zamrzne: po 2 minútach sa zabije a skúsi znova z hlavného servera Ubuntu, spolu trikrát. Hlas neodpovedá: skúša sa znova, potom zaskočí iný. Gemini zlyhá alebo je vyčerpané: hovorí edge-tts.
 - Dochádzajú scenáre (5 a menej): beh vypíše varovanie. Motor (`nove/chat/engine3/`) sa tu nikdy neupravuje, len na PC, a prenesie ho `_sync.py`.

@@ -1,2 +1,3 @@
+chat-001-tiger-door
+chat-002-wrong-house
 chat-014-lamp-coffin
-chat-009-bear-little-spoon

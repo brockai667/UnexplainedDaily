@@ -67,10 +67,6 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: DOCASNE pokazeny server s balikmi   # len skuska instalacie, dalsi commit to zmaze
-        run: |
-          cat /etc/apt/apt-mirrors.txt
-          printf 'http://10.255.255.1/ubuntu/\tpriority:1\nhttps://archive.ubuntu.com/ubuntu/\tpriority:2\nhttps://security.ubuntu.com/ubuntu/\tpriority:3\n' | sudo tee /etc/apt/apt-mirrors.txt
       - name: Nastroje                 # server s balikmi niekedy neodpoveda (29. 12. v oblasti westcentralus stali dva behy): kazdy krok ma limit a dalsi pokus ide z hlavneho servera Ubuntu
         timeout-minutes: 20
         run: |
