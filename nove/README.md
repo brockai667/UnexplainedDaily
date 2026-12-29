@@ -2,6 +2,8 @@
 
 Chlapík píše AI chatu svoj problém, chat panikári. Všetko beží na GitHube, zadarmo a bez počítača.
 
+**Denné vydávanie:** `.github/workflows/nove-video.yml` (`nove/denne.py`) zoberie každý deň jedno video zo zásoby, dá ho telefónu (TikTok o 4:00) a naplánuje YouTube a Instagram. Poradie a čo už vyšlo je v `nove/stav.json`. Prvé vyjde 30. 12. 2026.
+
 **Ako to ide:** scenár `nove/epizody/chat-NNN-nazov.json` → hlasy → obraz → kontrola → hotové video v Release `zasoba` → denné zverejnenie.
 Každý deň sa vyrobia najviac 2 nové videá, kým ich v zásobe nečaká 7. Poradie = číslo v názve.
 
