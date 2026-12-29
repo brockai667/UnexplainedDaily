@@ -16,12 +16,15 @@
    "titulok": "I Destroyed the Wrong House. He's Still in the Shower.",
    "popis": "he had it for two years\n\n#funny #storytime #fail #construction",
    "video": "https://github.com/brockai667/UnexplainedDaily/releases/download/media/chat-002-wrong-house.mp4",
-   "sluzby": {},
-   "chyby": {
-    "youtube": "Buffer odmietol token (HTTP 401): treba novy BUFFER_TOKEN",
-    "instagram": "Buffer odmietol token (HTTP 401): treba novy BUFFER_TOKEN"
+   "sluzby": {
+    "youtube": "yt:WtssL2AG7do"
    },
-   "pokusy": {}
+   "chyby": {
+    "instagram": "Invalid post: This channel is disconnected. Reconnect it in Buffer to schedule or publish posts."
+   },
+   "pokusy": {
+    "instagram": 1
+   }
   }
  ],
  "vyradene": []
