@@ -1,0 +1,71 @@
+# Dlhe video "najdi rozdiel" raz tyzdenne, v sobotu o 16:00 bratislavskeho casu. Navod: dlhe/README.md
+name: Dlhe video (najdi rozdiel)
+
+on:
+  schedule:
+    # GitHub spusta plan o 5 az 11 hodin neskor, preto uz v piatok podvecer. Druhy cas je zaloha:
+    # ked je sobota uz obsadena, neurobi nic. Cas zverejnenia (sobota 16:00) strazi YouTube sam.
+    - cron: "17 17 * * 5"
+    - cron: "17 0 * * 6"
+  workflow_dispatch:
+    inputs:
+      rezim:
+        description: "kontrola = len cita, video = nahra dalsiu epizodu na najblizsiu sobotu"
+        type: choice
+        options: [kontrola, video]
+        default: kontrola
+  push:
+    branches: [dlhe]          # vetva dlhe spusta iba rezim, ktory cita
+    paths: ["dlhe/**", ".github/workflows/dlhe-vydaj.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dlhe-vydaj
+  cancel-in-progress: false
+
+jobs:
+  kontrola:
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.rezim != 'video')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: dlhe
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests tzdata
+      - name: Kontrola (nic nemeni)
+        run: python dlhe/vydaj.py kontrola
+        env:
+          PYTHONIOENCODING: utf-8
+          GH_TOKEN: ${{ github.token }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+
+  video:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.rezim == 'video'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write         # zapis dlhe/stav.json
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: dlhe
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests tzdata
+      - name: Nahraj dalsiu epizodu
+        run: python dlhe/vydaj.py video
+        env:
+          PYTHONIOENCODING: utf-8
+          GH_TOKEN: ${{ github.token }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
