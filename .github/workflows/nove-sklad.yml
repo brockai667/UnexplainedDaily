@@ -67,11 +67,23 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Nastroje
+      - name: Nastroje                 # server s balikmi obcas neodpoveda (29. 12. stal beh 9 minut): kazdy krok ma casovy limit a tri pokusy
+        timeout-minutes: 25
         run: |
-          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
-          pip install -q -r nove/requirements.txt
-          python -m playwright install --with-deps chromium
+          skus() {
+            for i in 1 2 3; do
+              "$@" && return 0
+              echo "::warning::pokus $i nevysiel: $*"
+              sudo dpkg --configure -a || true
+              sleep 5
+            done
+            return 1
+          }
+          echo 'Acquire::Retries "2"; Acquire::http::Timeout "15"; Acquire::https::Timeout "15";' | sudo tee /etc/apt/apt.conf.d/99zz-limit > /dev/null
+          command -v ffmpeg || { skus sudo timeout -k 10 100 apt-get update -qq; skus sudo timeout -k 10 240 apt-get install -y -qq ffmpeg; }
+          skus timeout -k 10 150 pip install -q -r nove/requirements.txt
+          skus timeout -k 10 240 python -m playwright install chromium
+          skus sudo timeout -k 10 240 env "PATH=$PATH" "LD_LIBRARY_PATH=$LD_LIBRARY_PATH" python -m playwright install-deps chromium
 
       - name: Vyroba a kontrola
         env:

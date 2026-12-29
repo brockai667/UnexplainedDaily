@@ -18,11 +18,11 @@ Nepovinné v scenári: `titulok` (do 60 znakov), `tags` (3 až 5), `hudba`, `bed
 - Na PC len zvuk: `python -X utf8 nove/vyrob.py chat-009-bear-little-spoon --zvuk --out out`
 
 ## Čo musí spraviť Damián
-- Povinné: nový kľúč z Bufferu do tajomstva `BUFFER_TOKEN` v tomto repe. Ten starý je z 26. 6. 2026 a kľúče platia 90 dní. Bez neho nepôjde Instagram.
+- Povinné: nový kľúč z Bufferu do tajomstva `BUFFER_TOKEN` v tomto repe. Ten starý je z 26. 6. 2026 a kľúče platia 90 dní. Bez neho nepôjde Instagram ani YouTube, TikTok cez telefón áno.
 - Nepovinné: `zapni.py` uloží `GEMINI_API_KEY` (lepšie zahrané hlasy, najviac 3 žiadosti na video, zadarmo) a priame nahrávanie na YouTube. Bez kľúča hovorí edge-tts.
 - Účty sú v `nove/kanal.json`: YouTube, Instagram, TikTok cez telefón. Mená a popisy účtov na sieťach si prepíš sám.
 
 ## Keď niečo zlyhá
 - Video neprejde kontrolou (`nove/chat/kontrola.py`): do zásoby nejde, beh je červený a napíše prečo. Na ďalší deň sa skúsi znova. Keď padá stále, uprav scenár alebo daj jeho názov do `vyradene` v `nove/stav.json`.
-- Hlas neodpovedá: skúša sa znova, potom zaskočí iný hlas. Gemini zlyhá alebo je vyčerpané: hovorí edge-tts.
+- Inštalácia na serveri zamrzne: po limite sa zabije a skúsi znova, spolu trikrát. Hlas neodpovedá: skúša sa znova, potom zaskočí iný. Gemini zlyhá alebo je vyčerpané: hovorí edge-tts.
 - Dochádzajú scenáre (5 a menej): beh vypíše varovanie. Motor (`nove/chat/engine3/`) sa tu nikdy neupravuje, len na PC, a prenesie ho `_sync.py`.

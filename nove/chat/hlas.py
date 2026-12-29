@@ -125,6 +125,8 @@ def pocuj(vsetky):
             r = [z for z in r if len(z) == 3]
             m = re.match(r"solo_([a-z]+)_", Path(p).name)
             r = r or [z for z in vsetky if m and z[0].lower() == m[1]]
+            k = Path(p).name.split(".")[0]                 # motor si jeden riadok vypocuje aj samostatne: line_<riadok>.part.wav, alone_<riadok>.wav
+            r = r or [z for z in vsetky if k in (moods.slot(*z[:3]).stem, f"alone_{moods.sha(*z[:3])}")][:1]
             if not r:
                 raise RuntimeError(f"neviem, co hovori {Path(p).name}")
             j.write_text(json.dumps(priloz(p, r)), encoding="utf-8")
