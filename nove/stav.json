@@ -1,5 +1,12 @@
 {
-  "fronta": [],
+  "fronta": [
+    "chat-002-wrong-house",
+    "chat-009-bear-little-spoon",
+    "chat-003-man-in-attic",
+    "chat-004-wrong-door-court",
+    "chat-005-hand-under-bed",
+    "chat-006-grandpa-texted"
+  ],
   "vydane": [],
   "vyradene": []
 }
