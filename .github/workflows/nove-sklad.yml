@@ -67,24 +67,29 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Nastroje                 # server s balikmi obcas neodpoveda (29. 12. stal beh 9 minut): kazdy krok ma casovy limit a tri pokusy
-        timeout-minutes: 25
+      - name: DOCASNE pokazeny server s balikmi   # len skuska instalacie, dalsi commit to zmaze
+        run: |
+          cat /etc/apt/apt-mirrors.txt
+          printf 'http://10.255.255.1/ubuntu/\tpriority:1\nhttps://archive.ubuntu.com/ubuntu/\tpriority:2\nhttps://security.ubuntu.com/ubuntu/\tpriority:3\n' | sudo tee /etc/apt/apt-mirrors.txt
+      - name: Nastroje                 # server s balikmi niekedy neodpoveda (29. 12. v oblasti westcentralus stali dva behy): kazdy krok ma limit a dalsi pokus ide z hlavneho servera Ubuntu
+        timeout-minutes: 20
         run: |
           skus() {
             for i in 1 2 3; do
               "$@" && return 0
               echo "::warning::pokus $i nevysiel: $*"
+              echo "http://archive.ubuntu.com/ubuntu/" | sudo tee /etc/apt/apt-mirrors.txt > /dev/null
               sudo dpkg --configure -a || true
               sleep 5
             done
             return 1
           }
           echo 'Acquire::Retries "2"; Acquire::http::Timeout "15"; Acquire::https::Timeout "15";' | sudo tee /etc/apt/apt.conf.d/99zz-limit > /dev/null
-          command -v ffmpeg || { skus sudo timeout -k 10 100 apt-get update -qq; skus sudo timeout -k 10 240 apt-get install -y -qq ffmpeg; }
+          command -v ffmpeg || skus sudo timeout -k 10 120 bash -c 'apt-get update -qq && apt-get install -y -qq ffmpeg'
           skus timeout -k 10 150 pip install -q -r nove/requirements.txt
           skus timeout -k 10 240 python -m playwright install chromium
-          skus sudo timeout -k 10 240 env "PATH=$PATH" "LD_LIBRARY_PATH=$LD_LIBRARY_PATH" python -m playwright install-deps chromium
-
+          # kniznice pre Chromium uz stroj ma, pisma mame vlastne: instaluju sa, len ked sa prehliadac nespusti
+          python -c "from playwright.sync_api import sync_playwright as p; x = p().start(); x.chromium.launch().close(); x.stop()" || skus sudo timeout -k 10 240 env "PATH=$PATH" "LD_LIBRARY_PATH=$LD_LIBRARY_PATH" python -m playwright install-deps chromium
       - name: Vyroba a kontrola
         env:
           PYTHONIOENCODING: utf-8

@@ -1,8 +1,2 @@
-chat-004-wrong-door-court
-chat-005-hand-under-bed
-chat-006-grandpa-texted
-chat-011-man-from-2094
-chat-012-wedding-toilet
-chat-013-aliens-shoes-on
 chat-014-lamp-coffin
-chat-016-dead-man-bathtub
+chat-009-bear-little-spoon
