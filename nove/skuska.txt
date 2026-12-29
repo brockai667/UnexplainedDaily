@@ -1,4 +1,8 @@
-chat-001-tiger-door
-chat-002-wrong-house
-chat-009-bear-little-spoon
-chat-010-one-more-door
+chat-004-wrong-door-court
+chat-005-hand-under-bed
+chat-006-grandpa-texted
+chat-011-man-from-2094
+chat-012-wedding-toilet
+chat-013-aliens-shoes-on
+chat-014-lamp-coffin
+chat-016-dead-man-bathtub
