@@ -1,6 +1,5 @@
 {
  "fronta": [
-  "chat-009-bear-little-spoon",
   "chat-003-man-in-attic",
   "chat-004-wrong-door-court",
   "chat-005-hand-under-bed",
@@ -24,6 +23,20 @@
    "pokusy": {
     "instagram": 2
    }
+  },
+  {
+   "slug": "chat-009-bear-little-spoon",
+   "den": "2026-12-31",
+   "due": "2026-12-31T09:06:00+01:00",
+   "titulok": "There Is a Bear in My Bed and He Took the Blanket",
+   "popis": "he still has my thumb\n\n#funny #storytime #bear #winter",
+   "video": "https://github.com/brockai667/UnexplainedDaily/releases/download/media/chat-009-bear-little-spoon.mp4",
+   "sluzby": {
+    "youtube": "yt:rJN-BflQ2Ts",
+    "instagram": "6b350335efeef029ca0d4b8b"
+   },
+   "chyby": {},
+   "pokusy": {}
   }
  ],
  "vyradene": []
