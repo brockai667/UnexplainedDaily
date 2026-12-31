@@ -1,6 +1,5 @@
 {
  "fronta": [
-  "chat-003-man-in-attic",
   "chat-004-wrong-door-court",
   "chat-005-hand-under-bed",
   "chat-006-grandpa-texted",
@@ -35,6 +34,20 @@
    "sluzby": {
     "youtube": "yt:rJN-BflQ2Ts",
     "instagram": "6b350335efeef029ca0d4b8b"
+   },
+   "chyby": {},
+   "pokusy": {}
+  },
+  {
+   "slug": "chat-003-man-in-attic",
+   "den": "2027-01-01",
+   "due": "2027-01-01T09:10:00+01:00",
+   "titulok": "Someone Lives in My Attic. He Made Dinner.",
+   "popis": "my mom sends him birthday cards\n\n#funny #storytime #rent #roommate",
+   "video": "https://github.com/brockai667/UnexplainedDaily/releases/download/media/chat-003-man-in-attic.mp4",
+   "sluzby": {
+    "youtube": "yt:yIIA7Be8uRk",
+    "instagram": "6b3658e5e2ea5b48364e83b6"
    },
    "chyby": {},
    "pokusy": {}
