@@ -1,5 +1,11 @@
 {
  "vydane": [],
  "vyradene": [],
- "rozrobene": null
+ "rozrobene": {
+  "slug": "heist-001-raccoon-thief",
+  "titulok": "A Raccoon Robbed These Pictures. Can You Catch Him?",
+  "sobota": "2027-01-02",
+  "termin": "2027-01-02T16:00+01:00",
+  "zaciatok": "2027-01-01T23:46:21+01:00"
+ }
 }
